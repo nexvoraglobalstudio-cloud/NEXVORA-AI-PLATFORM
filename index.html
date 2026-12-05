@@ -8,189 +8,360 @@
 <title>NEXVORA AI | Intelligent Workspace</title>
 
 <style>
+:root {
+  --gold:#d6b46a;
+  --bg:#090909;
+  --panel:#151515;
+  --muted:#999;
+}
 *{box-sizing:border-box;margin:0;padding:0}
 body{
- background:#090909;color:#f5f5f5;
- font-family:Arial,sans-serif;min-height:100vh;
+  background:var(--bg);color:#f5f5f5;
+  font-family:Arial,sans-serif;min-height:100vh;
 }
-:root{--gold:#d6b46a;--panel:#151515;--muted:#999}
 header{
- display:flex;justify-content:space-between;
- align-items:center;padding:20px 6%;
- border-bottom:1px solid #292929;
+  display:flex;justify-content:space-between;
+  align-items:center;padding:20px 6%;
+  border-bottom:1px solid #292929;
 }
-.logo{font-size:24px;font-weight:bold;letter-spacing:3px}
+.logo{font-size:23px;font-weight:bold;letter-spacing:3px}
 .logo span{color:var(--gold)}
-header button,.primary{
- background:var(--gold);color:#111;
- border:0;padding:12px 19px;border-radius:7px;
- font-weight:bold;cursor:pointer
+button{
+  cursor:pointer;border:0;border-radius:7px;
+  font-weight:bold;padding:13px 18px;
 }
-.container{max-width:1100px;margin:auto;padding:55px 20px}
-.hero{text-align:center;margin-bottom:45px}
-.hero h1{font-size:clamp(32px,6vw,55px);margin-bottom:15px}
+.primary{background:var(--gold);color:#111}
+.secondary{background:#292929;color:white}
+.container{max-width:1050px;margin:auto;padding:45px 20px}
+.hero{text-align:center;margin-bottom:35px}
+.hero h1{font-size:clamp(30px,6vw,52px);margin-bottom:13px}
 .hero h1 span{color:var(--gold)}
 .hero p{color:var(--muted);line-height:1.7}
-.section-title{font-size:22px;margin-bottom:20px}
+.panel{
+  background:var(--panel);border:1px solid #303030;
+  border-radius:13px;padding:24px;margin:20px 0;
+}
+.panel h2{margin-bottom:10px}
+.muted{color:var(--muted);font-size:14px;line-height:1.6}
+.auth{max-width:460px;margin:30px auto}
+input{
+  width:100%;background:#0d0d0d;color:white;
+  border:1px solid #444;border-radius:8px;
+  padding:14px;margin:8px 0;outline:none;
+}
+input:focus{border-color:var(--gold)}
+.auth button{width:100%;margin-top:10px}
+.auth-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.status{font-size:13px;color:var(--gold);margin-top:13px;line-height:1.5}
+.workspace{display:none}
 .tools{
- display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
- gap:16px;margin-bottom:45px
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:14px;margin:25px 0;
 }
 .card{
- background:var(--panel);border:1px solid #292929;
- padding:23px;border-radius:12px;
+  background:var(--panel);border:1px solid #292929;
+  padding:20px;border-radius:11px;
 }
-.card .symbol{font-size:27px;margin-bottom:15px}
-.card h3{margin-bottom:10px}
-.card p{color:var(--muted);font-size:14px;line-height:1.6}
-.workspace{
- background:var(--panel);border:1px solid #333;
- border-radius:14px;padding:22px;
-}
-.workspace h2{margin-bottom:8px}
-.workspace>p{color:var(--muted);font-size:14px;margin-bottom:20px}
+.card h3{margin-bottom:9px}
+.card p{font-size:13px;color:var(--muted);line-height:1.6}
+.symbol{font-size:25px;color:var(--gold);margin-bottom:12px}
 .chat{
- height:300px;overflow-y:auto;
- background:#0d0d0d;border:1px solid #292929;
- border-radius:10px;padding:15px;margin-bottom:15px
+  height:340px;overflow-y:auto;background:#0d0d0d;
+  border:1px solid #292929;border-radius:9px;
+  padding:15px;margin:18px 0;
 }
-.message{margin-bottom:16px;line-height:1.6;white-space:pre-wrap}
+.message{white-space:pre-wrap;line-height:1.6;margin-bottom:17px}
 .user{color:var(--gold)}
 .assistant{color:#eee}
 .input-area{display:flex;gap:10px}
-.input-area input{
- flex:1;min-width:0;background:#0d0d0d;
- border:1px solid #444;color:white;
- padding:14px;border-radius:8px;outline:none
-}
-.input-area button{
- background:var(--gold);border:0;
- padding:0 20px;border-radius:8px;
- font-weight:bold;cursor:pointer
-}
+.input-area input{flex:1;margin:0;min-width:0}
+.input-area button{background:var(--gold);color:#111}
 .note{font-size:12px;color:var(--muted);margin-top:12px}
 footer{
- text-align:center;padding:30px;
- border-top:1px solid #292929;
- color:var(--muted);font-size:13px
+  text-align:center;padding:28px;border-top:1px solid #292929;
+  color:var(--muted);font-size:13px;line-height:1.8;
 }
-@media(max-width:500px){
- header{padding:17px}
- .logo{font-size:19px}
- .container{padding:38px 15px}
- .input-area{flex-wrap:wrap}
- .input-area input{width:100%;flex-basis:100%}
- .input-area button{padding:13px;width:100%}
+@media(max-width:520px){
+  header{padding:17px}
+  .logo{font-size:19px}
+  .container{padding:30px 15px}
+  .panel{padding:17px}
+  .input-area{flex-direction:column}
+  .input-area button{width:100%}
 }
 </style>
 </head>
 
 <body>
-
 <header>
- <div class="logo">NEXVORA<span> AI</span></div>
- <button onclick="showAbout()">About</button>
+  <div class="logo">NEXVORA<span> AI</span></div>
+  <button class="secondary" id="logoutButton" style="display:none"
+    onclick="logout()">Log out</button>
 </header>
 
 <main class="container">
-
 <section class="hero">
- <h1>Intelligence for Your <span>Next Level.</span></h1>
- <p>
- Welcome to NEXVORA AI — an intelligent digital workspace
- designed to simplify work, unlock creativity and power innovation.
- </p>
+  <h1>Intelligence for Your <span>Next Level.</span></h1>
+  <p>Your intelligent digital workspace for ideas, creativity and business innovation.</p>
 </section>
 
-<h2 class="section-title">Your AI Workspace</h2>
+<section class="panel auth" id="authPanel">
+  <h2>Access Your Workspace</h2>
+  <p class="muted">Create an account or sign in to use NEXVORA AI.</p>
 
-<section class="tools">
+  <input id="email" type="email" placeholder="Your email address"
+    autocomplete="email">
+  <input id="password" type="password" placeholder="Password"
+    autocomplete="current-password">
 
-<div class="card">
- <div class="symbol">✦</div>
- <h3>AI Assistant</h3>
- <p>Explore ideas, ask questions and get intelligent assistance.</p>
-</div>
-
-<div class="card">
- <div class="symbol">⚡</div>
- <h3>Smart Automation</h3>
- <p>Discover opportunities to simplify repetitive tasks.</p>
-</div>
-
-<div class="card">
- <div class="symbol">✎</div>
- <h3>Content Studio</h3>
- <p>Develop creative ideas, marketing content and writing.</p>
-</div>
-
-<div class="card">
- <div class="symbol">◈</div>
- <h3>Business Intelligence</h3>
- <p>Explore strategies and smarter business opportunities.</p>
-</div>
-
-</section>
-
-<section class="workspace">
- <h2>✦ NEXVORA AI Assistant</h2>
- <p>Your intelligent workspace starts here.</p>
-
- <div class="chat" id="chat">
-  <div class="message assistant">
-   <strong>NEXVORA AI</strong><br>
-   Welcome! I'm your NEXVORA AI workspace assistant.
-   What would you like to explore today?
+  <div class="auth-actions">
+    <button class="primary" onclick="signUp()">Create Account</button>
+    <button class="secondary" onclick="signIn()">Sign In</button>
   </div>
- </div>
-
- <div class="input-area">
-  <input id="question" type="text"
-  placeholder="Ask NEXVORA AI anything..."
-  onkeydown="if(event.key==='Enter')sendMessage()">
-  <button onclick="sendMessage()">Send</button>
- </div>
-
- <p class="note">
- Demo interface: Live AI responses require secure AI backend integration.
- </p>
+  <p class="status" id="authStatus" role="status"></p>
 </section>
 
+<section class="workspace" id="workspace">
+  <div class="panel">
+    <h2>Welcome to NEXVORA AI</h2>
+    <p class="muted" id="userEmail"></p>
+  </div>
+
+  <h2>Your AI Workspace</h2>
+  <section class="tools">
+    <div class="card">
+      <div class="symbol">✦</div>
+      <h3>AI Assistant</h3>
+      <p>Ask questions and explore ideas with AI.</p>
+    </div>
+    <div class="card">
+      <div class="symbol">⚡</div>
+      <h3>Smart Automation</h3>
+      <p>Discover ways to simplify repetitive work.</p>
+    </div>
+    <div class="card">
+      <div class="symbol">✎</div>
+      <h3>Content Studio</h3>
+      <p>Create marketing content and writing.</p>
+    </div>
+    <div class="card">
+      <div class="symbol">◈</div>
+      <h3>Business Intelligence</h3>
+      <p>Explore business strategies and opportunities.</p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>✦ NEXVORA AI Assistant</h2>
+    <p class="muted">Your intelligent workspace starts here.</p>
+
+    <div class="chat" id="chat" aria-live="polite">
+      <div class="message assistant">
+        <strong>NEXVORA AI</strong>
+        Welcome! What would you like help with today?
+      </div>
+    </div>
+
+    <div class="input-area">
+      <input id="question" type="text"
+        placeholder="Ask NEXVORA AI anything..."
+        onkeydown="if(event.key==='Enter')sendMessage()">
+      <button id="sendButton" onclick="sendMessage()">Send</button>
+    </div>
+    <p class="note" id="chatStatus">AI responses are provided through your secure backend.</p>
+  </section>
+</section>
 </main>
 
 <footer>
- NEXVORA AI PLATFORM © 2026<br><br>
- Building Intelligent Digital Experiences for the World.
+  NEXVORA AI PLATFORM © 2026<br>
+  Building Intelligent Digital Experiences for the World.
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-function sendMessage(){
- const input=document.getElementById("question");
- const chat=document.getElementById("chat");
- const value=input.value.trim();
- if(!value)return;
+const SUPABASE_URL = "https://xkuqmbzbvzwlyudnpxps.supabase.co";
+const SUPABASE_KEY = "sb_publishable_RGGGjf8R4FGLzNV4QqAWKw_9vJtFGR3";
+const FUNCTION_URL = SUPABASE_URL + "/functions/v1/nexvora-ai";
 
- const user=document.createElement("div");
- user.className="message user";
- user.textContent="You: "+value;
- chat.appendChild(user);
+const client = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
- const reply=document.createElement("div");
- reply.className="message assistant";
- reply.textContent=
- "NEXVORA AI: Your message has been received. "+
- "Live AI intelligence will be activated after secure backend integration.";
- chat.appendChild(reply);
+const authPanel = document.getElementById("authPanel");
+const workspace = document.getElementById("workspace");
+const authStatus = document.getElementById("authStatus");
+const chat = document.getElementById("chat");
 
- input.value="";
- chat.scrollTop=chat.scrollHeight;
+function showStatus(message) {
+  authStatus.textContent = message;
 }
 
-function showAbout(){
- alert("NEXVORA AI — Building intelligent digital experiences for the world.");
+function updateUI(session) {
+  const loggedIn = !!session;
+  authPanel.style.display = loggedIn ? "none" : "block";
+  workspace.style.display = loggedIn ? "block" : "none";
+  document.getElementById("logoutButton").style.display =
+    loggedIn ? "inline-block" : "none";
+
+  if (session) {
+    document.getElementById("userEmail").textContent =
+      "Signed in as " + session.user.email;
+  }
 }
+
+async function signUp() {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if (!email || password.length < 6) {
+    showStatus("Enter a valid email and a password of at least 6 characters.");
+    return;
+  }
+
+  showStatus("Creating your account...");
+
+  const { data, error } = await client.auth.signUp({
+    email,
+    password
+  });
+
+  if (error) {
+    showStatus(error.message);
+    return;
+  }
+
+  if (data.session) {
+    updateUI(data.session);
+    showStatus("Account created successfully.");
+  } else {
+    showStatus("Account created. Check your email to confirm your account, then sign in.");
+  }
+}
+
+async function signIn() {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if (!email || !password) {
+    showStatus("Enter your email and password.");
+    return;
+  }
+
+  showStatus("Signing in...");
+
+  const { data, error } = await client.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    showStatus(error.message);
+    return;
+  }
+
+  updateUI(data.session);
+  showStatus("");
+}
+
+async function logout() {
+  const { error } = await client.auth.signOut();
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  updateUI(null);
+  chat.innerHTML = "";
+  addMessage("assistant", "You have signed out. Sign in again to continue.");
+}
+
+function addMessage(type, text) {
+  const item = document.createElement("div");
+  item.className = "message " + type;
+  item.textContent = (type === "user" ? "You: " : "NEXVORA AI: ") + text;
+  chat.appendChild(item);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+async function sendMessage() {
+  const input = document.getElementById("question");
+  const button = document.getElementById("sendButton");
+  const status = document.getElementById("chatStatus");
+  const message = input.value.trim();
+
+  if (!message) return;
+
+  const { data: sessionData, error: sessionError } =
+    await client.auth.getSession();
+
+  const session = sessionData?.session;
+
+  if (sessionError || !session) {
+    status.textContent = "Please sign in again.";
+    updateUI(null);
+    return;
+  }
+
+  addMessage("user", message);
+  input.value = "";
+  button.disabled = true;
+  button.textContent = "Thinking...";
+  status.textContent = "NEXVORA AI is preparing your response...";
+
+  try {
+    const response = await fetch(FUNCTION_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_KEY,
+        "Authorization": "Bearer " + session.access_token
+      },
+      body: JSON.stringify({ message })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || "AI request failed. Please try again.");
+    }
+
+    if (!result.reply) {
+      throw new Error("The AI service returned an empty response.");
+    }
+
+    addMessage("assistant", result.reply);
+    status.textContent = "Response received.";
+  } catch (error) {
+    addMessage("assistant", "Sorry, I couldn't complete that request. " + error.message);
+    status.textContent = "Please try again.";
+  } finally {
+    button.disabled = false;
+    button.textContent = "Send";
+    input.focus();
+  }
+}
+
+async function initialize() {
+  const { data, error } = await client.auth.getSession();
+
+  if (error) {
+    showStatus("Unable to check your session. Please refresh.");
+    return;
+  }
+
+  updateUI(data.session);
+
+  client.auth.onAuthStateChange((_event, session) => {
+    updateUI(session);
+  });
+}
+
+initialize();
 </script>
-
 </body>
 </html>
+
 
