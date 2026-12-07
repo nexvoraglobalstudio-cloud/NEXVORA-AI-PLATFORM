@@ -270,9 +270,22 @@ footer {
     <button id="loginBtn" onclick="signIn()">Sign In</button>
     <button class="secondary" id="signupBtn"
       onclick="signUp()">Create Account</button>
-  </div>
+  </div><button class="secondary" onclick="resetPassword()">
+  Forgot Password?
+</button>
 
   <div id="status">Enter your email and password to continue.</div>
+</section><section class="auth hidden" id="recoverySection">
+  <h2>Create New Password</h2>
+  <p style="color:#aaa">Choose a new password for your NEXVORA AI account.</p>
+
+  <input id="newPassword" type="password"
+    placeholder="Enter new password"
+    autocomplete="new-password">
+
+  <button onclick="updatePassword()">Save New Password</button>
+
+  <div id="recoveryStatus" style="color:#aaa;margin-top:15px"></div>
 </section>
 
 <section class="workspace hidden" id="workspace">
@@ -384,7 +397,27 @@ async function signUp() {
   }
 }
 
-async function signIn() {
+async function signIn() async function resetPassword() {
+  const email = document.getElementById("email").value.trim();
+
+  if (!email) {
+    showStatus("Enter your email address first.");
+    return;
+  }
+
+  showStatus("Sending password recovery email...");
+
+  const { error } = await db.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin + "/?type=recovery"
+  });
+
+  if (error) {
+    showStatus(error.message);
+    return;
+  }
+
+  showStatus("Password recovery email sent. Please check your inbox.");
+}
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
 
@@ -406,6 +439,27 @@ async function signIn() {
   }
 
   updateUI(data.session);
+}async function updatePassword() {
+  const password = document.getElementById("newPassword").value;
+  const recoveryStatus = document.getElementById("recoveryStatus");
+
+  if (password.length < 8) {
+    recoveryStatus.textContent = "Password must be at least 8 characters.";
+    return;
+  }
+
+  recoveryStatus.textContent = "Updating password...";
+
+  const { error } = await db.auth.updateUser({
+    password: password
+  });
+
+  if (error) {
+    recoveryStatus.textContent = error.message;
+    return;
+  }
+
+  recoveryStatus.textContent = "Password updated successfully! You can now sign in.";
 }
 
 async function signOut() {
@@ -502,19 +556,30 @@ async function sendMessage() {
 document.getElementById("question").addEventListener("keydown", (event) => {
   if (event.key === "Enter" && !event.shiftKey) {
     event.preventDefault();
-    sendMessage();
+    db.auth.onAuthStateChange((event, session) => {
+  if (event === "PASSWORD_RECOVERY") {
+    authSection.classList.add("hidden");
+    workspace.classList.add("hidden");
+    document.getElementById("recoverySection").classList.remove("hidden");
+    return;
   }
-});
 
-db.auth.onAuthStateChange((event, session) => {
   updateUI(session);
 });
 
 (async function initialize() {
   const { data } = await db.auth.getSession();
-  updateUI(data.session);
-})();
-</script>
 
-</body>
-</html>
+  const isRecovery =
+    new URLSearchParams(window.location.search).get("type") === "recovery";
+
+  if (isRecovery && data.session) {
+    authSection.classList.add("hidden");
+    workspace.classList.add("hidden");
+    document.getElementById("recoverySection").classList.remove("hidden");
+  } else {
+    updateUI(data.session);
+  }
+})();
+
+
