@@ -132,7 +132,7 @@ button:disabled {
   color: var(--gold);
 }
 
-#status {
+#status, #recoveryStatus {
   color: var(--muted);
   font-size: 13px;
   margin-top: 15px;
@@ -260,32 +260,42 @@ footer {
     Sign in or create your account to start using your AI assistant.
   </p>
 
-  <input id="email" type="email" placeholder="Your email address"
-    autocomplete="email">
+  <input id="email" type="email"
+    placeholder="Your email address" autocomplete="email">
 
-  <input id="password" type="password" placeholder="Password"
-    autocomplete="current-password">
+  <input id="password" type="password"
+    placeholder="Password" autocomplete="current-password">
 
   <div class="actions">
     <button id="loginBtn" onclick="signIn()">Sign In</button>
     <button class="secondary" id="signupBtn"
       onclick="signUp()">Create Account</button>
-  </div><button class="secondary" onclick="resetPassword()">
-  Forgot Password?
-</button>
+  </div>
 
-  <div id="status">Enter your email and password to continue.</div>
-</section><section class="auth hidden" id="recoverySection">
+  <button class="secondary" id="resetBtn"
+    onclick="resetPassword()" style="margin-top:12px">
+    Forgot Password?
+  </button>
+
+  <div id="status" role="status">
+    Enter your email and password to continue.
+  </div>
+</section>
+
+<section class="auth hidden" id="recoverySection">
   <h2>Create New Password</h2>
-  <p style="color:#aaa">Choose a new password for your NEXVORA AI account.</p>
+  <p style="color:#aaa">
+    Choose a new password for your NEXVORA AI account.
+  </p>
 
   <input id="newPassword" type="password"
     placeholder="Enter new password"
     autocomplete="new-password">
 
-  <button onclick="updatePassword()">Save New Password</button>
+  <button id="updatePasswordBtn"
+    onclick="updatePassword()">Save New Password</button>
 
-  <div id="recoveryStatus" style="color:#aaa;margin-top:15px"></div>
+  <div id="recoveryStatus" role="status"></div>
 </section>
 
 <section class="workspace hidden" id="workspace">
@@ -309,12 +319,14 @@ footer {
   </div>
 
   <div class="chat-input">
-    <textarea id="question" placeholder="Ask NEXVORA AI anything..."
+    <textarea id="question"
+      placeholder="Ask NEXVORA AI anything..."
       rows="2"></textarea>
     <button id="sendBtn" onclick="sendMessage()">Send</button>
   </div>
 
-  <div id="chatStatus" style="color:#999;font-size:12px;margin-top:12px">
+  <div id="chatStatus" role="status"
+    style="color:#999;font-size:12px;margin-top:12px">
     Connected workspace
   </div>
 </section>
@@ -342,12 +354,35 @@ const db = window.supabase.createClient(
 );
 
 const authSection = document.getElementById("authSection");
+const recoverySection = document.getElementById("recoverySection");
 const workspace = document.getElementById("workspace");
 const statusBox = document.getElementById("status");
 const chat = document.getElementById("chat");
 
+let recoveryMode = false;
+
 function showStatus(message) {
   statusBox.textContent = message;
+}
+
+function updateUI(session) {
+  authSection.classList.toggle("hidden", !!session);
+  workspace.classList.toggle("hidden", !session);
+  recoverySection.classList.add("hidden");
+  recoveryMode = false;
+}
+
+function showRecovery() {
+  recoveryMode = true;
+  authSection.classList.add("hidden");
+  workspace.classList.add("hidden");
+  recoverySection.classList.remove("hidden");
+}
+
+function setAuthLoading(loading) {
+  document.getElementById("loginBtn").disabled = loading;
+  document.getElementById("signupBtn").disabled = loading;
+  document.getElementById("resetBtn").disabled = loading;
 }
 
 function addMessage(sender, message, type) {
@@ -377,47 +412,31 @@ async function signUp() {
     return;
   }
 
+  setAuthLoading(true);
   showStatus("Creating your account...");
 
-  const { data, error } = await db.auth.signUp({
-    email,
-    password
-  });
+  try {
+    const {data, error} = await db.auth.signUp({
+      email,
+      password
+    });
 
-  if (error) {
-    showStatus(error.message);
-    return;
-  }
+    if (error) throw error;
 
-  if (data.session) {
-    showStatus("Account created successfully.");
-    updateUI(data.session);
-  } else {
-    showStatus("Account created. Check your email to confirm your account, then sign in.");
+    if (data.session) {
+      updateUI(data.session);
+      showStatus("Account created successfully.");
+    } else {
+      showStatus("Account created. Check your email to confirm your account, then sign in.");
+    }
+  } catch (error) {
+    showStatus(error.message || "Account creation failed.");
+  } finally {
+    setAuthLoading(false);
   }
 }
 
-async function signIn() async function resetPassword() {
-  const email = document.getElementById("email").value.trim();
-
-  if (!email) {
-    showStatus("Enter your email address first.");
-    return;
-  }
-
-  showStatus("Sending password recovery email...");
-
-  const { error } = await db.auth.resetPasswordForEmail(email, {
-    redirectTo: window.location.origin + "/?type=recovery"
-  });
-
-  if (error) {
-    showStatus(error.message);
-    return;
-  }
-
-  showStatus("Password recovery email sent. Please check your inbox.");
-}
+async function signIn() {
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
 
@@ -426,127 +445,176 @@ async function signIn() async function resetPassword() {
     return;
   }
 
+  setAuthLoading(true);
   showStatus("Signing in...");
 
-  const { data, error } = await db.auth.signInWithPassword({
-    email,
-    password
-  });
+  try {
+    const {data, error} = await db.auth.signInWithPassword({
+      email,
+      password
+    });
 
-  if (error) {
-    showStatus(error.message);
+    if (error) throw error;
+
+    updateUI(data.session);
+    showStatus("Welcome to NEXVORA AI.");
+  } catch (error) {
+    showStatus(error.message || "Sign in failed.");
+  } finally {
+    setAuthLoading(false);
+  }
+}
+
+async function resetPassword() {
+  const email = document.getElementById("email").value.trim();
+
+  if (!email) {
+    showStatus("Enter your email address first.");
     return;
   }
 
-  updateUI(data.session);
-}async function updatePassword() {
+  setAuthLoading(true);
+  showStatus("Sending password recovery email...");
+
+  try {
+    const {error} = await db.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin + "/AI/?type=recovery"
+    });
+
+    if (error) throw error;
+
+    showStatus("Password recovery email sent. Please check your inbox.");
+  } catch (error) {
+    showStatus(error.message || "Could not send recovery email.");
+  } finally {
+    setAuthLoading(false);
+  }
+}
+
+async function updatePassword() {
   const password = document.getElementById("newPassword").value;
   const recoveryStatus = document.getElementById("recoveryStatus");
+  const button = document.getElementById("updatePasswordBtn");
 
   if (password.length < 8) {
     recoveryStatus.textContent = "Password must be at least 8 characters.";
     return;
   }
 
+  button.disabled = true;
   recoveryStatus.textContent = "Updating password...";
 
-  const { error } = await db.auth.updateUser({
-    password: password
-  });
+  try {
+    const {error} = await db.auth.updateUser({password});
 
-  if (error) {
-    recoveryStatus.textContent = error.message;
-    return;
+    if (error) throw error;
+
+    await db.auth.signOut();
+    updateUI(null);
+
+    document.getElementById("newPassword").value = "";
+    showStatus("Password updated successfully. Please sign in with your new password.");
+  } catch (error) {
+    recoveryStatus.textContent = error.message || "Password update failed.";
+  } finally {
+    button.disabled = false;
   }
-
-  recoveryStatus.textContent = "Password updated successfully! You can now sign in.";
 }
 
 async function signOut() {
-  await db.auth.signOut();
+  const {error} = await db.auth.signOut();
+
+  if (error) {
+    document.getElementById("chatStatus").textContent = error.message;
+    return;
+  }
+
   updateUI(null);
   showStatus("You have signed out.");
-}
-
-function updateUI(session) {
-  if (session) {
-    authSection.classList.add("hidden");
-    workspace.classList.remove("hidden");
-  } else {
-    authSection.classList.remove("hidden");
-    workspace.classList.add("hidden");
-  }
 }
 
 async function sendMessage() {
   const input = document.getElementById("question");
   const button = document.getElementById("sendBtn");
   const chatStatus = document.getElementById("chatStatus");
-
   const message = input.value.trim();
 
   if (!message) return;
 
-  const { data: sessionData } = await db.auth.getSession();
-  const session = sessionData.session;
-
-  if (!session) {
-    updateUI(null);
-    chatStatus.textContent = "Please sign in again.";
-    return;
-  }
-
-  addMessage("You", message, "user");
-  input.value = "";
-
   button.disabled = true;
-  chatStatus.textContent = "NEXVORA AI is thinking...";
-
-  const loading = addMessage(
-    "NEXVORA AI",
-    "Preparing your response...",
-    "ai"
-  );
 
   try {
-    const response = await fetch(AI_ENDPOINT, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": "Bearer " + session.access_token,
-        "apikey": SUPABASE_KEY
-      },
-      body: JSON.stringify({ message })
-    });
+    const {data: sessionData, error: sessionError} =
+      await db.auth.getSession();
 
-    const result = await response.json();
-    loading.remove();
+    if (sessionError) throw sessionError;
 
-    if (!response.ok) {
-      if (response.status === 401) {
-        throw new Error("Your session expired. Please sign in again.");
-      }
-      throw new Error(result.error || "AI service error.");
+    const session = sessionData.session;
+
+    if (!session) {
+      updateUI(null);
+      chatStatus.textContent = "Please sign in again.";
+      return;
     }
 
-    addMessage(
+    addMessage("You", message, "user");
+    input.value = "";
+    chatStatus.textContent = "NEXVORA AI is thinking...";
+
+    const loading = addMessage(
       "NEXVORA AI",
-      result.reply || "No response received.",
+      "Preparing your response...",
       "ai"
     );
 
-    chatStatus.textContent = "NEXVORA AI is ready.";
+    try {
+      const response = await fetch(AI_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + session.access_token,
+          "apikey": SUPABASE_KEY
+        },
+        body: JSON.stringify({message})
+      });
 
+      const raw = await response.text();
+      let result = {};
+
+      try {
+        result = JSON.parse(raw);
+      } catch {
+        throw new Error("The AI service returned an invalid response.");
+      }
+
+      if (!response.ok) {
+        if (response.status === 401) {
+          throw new Error("Your session expired. Please sign in again.");
+        }
+        throw new Error(result.error || result.message || "AI service error.");
+      }
+
+      const reply = result.reply || result.response || result.text;
+
+      if (!reply) {
+        throw new Error("NEXVORA AI returned an empty response.");
+      }
+
+      loading.remove();
+      addMessage("NEXVORA AI", reply, "ai");
+      chatStatus.textContent = "NEXVORA AI is ready.";
+
+    } catch (error) {
+      loading.remove();
+      addMessage(
+        "NEXVORA AI",
+        error.message || "Something went wrong. Please try again.",
+        "ai"
+      );
+      chatStatus.textContent = "Please try again.";
+    }
   } catch (error) {
-    loading.remove();
-
-    addMessage(
-      "NEXVORA AI",
-      error.message || "Something went wrong. Please try again.",
-      "ai"
-    );
-
-    chatStatus.textContent = "Please try again.";
+    chatStatus.textContent = error.message || "Unable to check your session.";
   } finally {
     button.disabled = false;
     input.focus();
@@ -556,30 +624,40 @@ async function sendMessage() {
 document.getElementById("question").addEventListener("keydown", (event) => {
   if (event.key === "Enter" && !event.shiftKey) {
     event.preventDefault();
-    db.auth.onAuthStateChange((event, session) => {
+    sendMessage();
+  }
+});
+
+db.auth.onAuthStateChange((event, session) => {
   if (event === "PASSWORD_RECOVERY") {
-    authSection.classList.add("hidden");
-    workspace.classList.add("hidden");
-    document.getElementById("recoverySection").classList.remove("hidden");
+    showRecovery();
     return;
   }
 
-  updateUI(session);
+  if (!recoveryMode) {
+    updateUI(session);
+  }
 });
 
 (async function initialize() {
-  const { data } = await db.auth.getSession();
+  const {data, error} = await db.auth.getSession();
+
+  if (error) {
+    showStatus("Unable to check your session. Please refresh.");
+    return;
+  }
 
   const isRecovery =
     new URLSearchParams(window.location.search).get("type") === "recovery";
 
   if (isRecovery && data.session) {
-    authSection.classList.add("hidden");
-    workspace.classList.add("hidden");
-    document.getElementById("recoverySection").classList.remove("hidden");
+    showRecovery();
   } else {
     updateUI(data.session);
   }
 })();
+</script>
 
+</body>
+</html>
 
