@@ -11,220 +11,129 @@
 
 <style>
 :root {
-  --gold: #d6b46a;
-  --bg: #090909;
-  --panel: #151515;
-  --muted: #999;
-  --border: #30291d;
+  --gold:#d6b46a;
+  --bg:#090909;
+  --panel:#151515;
+  --muted:#999;
+  --border:#30291d;
 }
-
-* { box-sizing: border-box; }
-
+* {box-sizing:border-box}
 body {
-  margin: 0;
-  background: var(--bg);
-  color: #fff;
-  font-family: Arial, sans-serif;
-  min-height: 100vh;
+  margin:0;background:var(--bg);color:#fff;
+  font-family:Arial,sans-serif;min-height:100vh;
 }
-
 header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 20px 6%;
-  border-bottom: 1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;
+  padding:20px 6%;border-bottom:1px solid var(--border);
 }
-
-.logo {
-  color: var(--gold);
-  font-size: 25px;
-  font-weight: bold;
-  letter-spacing: 4px;
+.logo {color:var(--gold);font-size:25px;font-weight:bold;letter-spacing:4px}
+header span {color:var(--muted);font-size:12px}
+main {max-width:1100px;margin:auto;padding:35px 18px}
+.hero {text-align:center;margin-bottom:30px}
+.hero h1 {font-size:clamp(32px,7vw,55px);margin:10px 0}
+.gold,.tag {color:var(--gold)}
+.hero p {color:var(--muted);line-height:1.7}
+.tag {letter-spacing:3px;font-size:11px}
+.auth,.workspace {
+  max-width:850px;margin:25px auto;background:var(--panel);
+  border:1px solid var(--border);border-radius:16px;padding:24px;
 }
-
-header span {
-  color: var(--muted);
-  font-size: 12px;
+h2 {color:var(--gold)}
+input,textarea {
+  width:100%;background:#090909;color:white;
+  border:1px solid #403727;border-radius:9px;
+  padding:14px;margin:8px 0;font-size:15px;outline:none;
 }
-
-main {
-  max-width: 1000px;
-  margin: auto;
-  padding: 45px 20px;
-}
-
-.hero {
-  text-align: center;
-  margin-bottom: 35px;
-}
-
-.hero h1 {
-  font-size: clamp(32px, 7vw, 55px);
-  margin: 10px 0;
-}
-
-.gold { color: var(--gold); }
-
-.hero p {
-  color: var(--muted);
-  line-height: 1.7;
-}
-
-.tag {
-  color: var(--gold);
-  letter-spacing: 3px;
-  font-size: 11px;
-}
-
-.auth, .workspace {
-  max-width: 720px;
-  margin: 25px auto;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 25px;
-}
-
-h2 { color: var(--gold); }
-
-input, textarea {
-  width: 100%;
-  background: #090909;
-  color: white;
-  border: 1px solid #403727;
-  border-radius: 9px;
-  padding: 14px;
-  margin: 8px 0;
-  font-size: 15px;
-  outline: none;
-}
-
-input:focus, textarea:focus {
-  border-color: var(--gold);
-}
-
+input:focus,textarea:focus {border-color:var(--gold)}
 button {
-  background: var(--gold);
-  color: #111;
-  border: none;
-  padding: 13px 20px;
-  border-radius: 8px;
-  font-weight: bold;
-  cursor: pointer;
+  background:var(--gold);color:#111;border:none;
+  padding:12px 18px;border-radius:8px;font-weight:bold;cursor:pointer;
 }
-
-button:disabled {
-  opacity: .5;
-  cursor: wait;
-}
-
-.actions {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-top: 10px;
-}
-
+button:disabled {opacity:.5;cursor:wait}
 .secondary {
-  background: transparent;
-  border: 1px solid var(--gold);
-  color: var(--gold);
+  background:transparent;border:1px solid var(--gold);color:var(--gold);
 }
-
-#status, #recoveryStatus {
-  color: var(--muted);
-  font-size: 13px;
-  margin-top: 15px;
-  line-height: 1.6;
+.actions {display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+#status,#recoveryStatus {
+  color:var(--muted);font-size:13px;margin-top:15px;line-height:1.6;
 }
-
-#chat {
-  height: 360px;
-  overflow-y: auto;
-  background: #0b0b0b;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 15px;
-  margin: 18px 0;
-}
-
-.message {
-  padding: 13px;
-  margin: 10px 0;
-  border-radius: 10px;
-  line-height: 1.6;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.user {
-  background: #292317;
-  margin-left: 12%;
-}
-
-.ai {
-  background: #191919;
-  border-left: 3px solid var(--gold);
-  margin-right: 8%;
-}
-
-.message strong {
-  color: var(--gold);
-  display: block;
-  margin-bottom: 5px;
-}
-
-.chat-input {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.chat-input textarea {
-  margin: 0;
-  min-height: 52px;
-  resize: vertical;
-}
-
-.chat-input button {
-  min-height: 52px;
-}
-
 .tools {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-  margin: 30px 0;
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:12px;margin:30px 0;
 }
-
 .tool {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 17px 10px;
-  text-align: center;
-  color: var(--gold);
-  font-size: 13px;
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:12px;padding:17px 10px;text-align:center;
+  color:var(--gold);font-size:13px;
 }
-
+.workspace-top {
+  display:flex;justify-content:space-between;
+  align-items:center;gap:10px;flex-wrap:wrap;
+}
+.workspace-layout {
+  display:grid;grid-template-columns:220px minmax(0,1fr);
+  gap:15px;margin-top:22px;
+}
+.history-panel {
+  background:#0b0b0b;border:1px solid var(--border);
+  border-radius:12px;padding:12px;min-width:0;
+}
+.history-heading {
+  color:var(--gold);font-size:13px;font-weight:bold;
+  margin-bottom:12px;
+}
+#historyList {
+  display:flex;flex-direction:column;gap:8px;
+  max-height:390px;overflow-y:auto;
+}
+.history-item {
+  background:#171717;color:#ddd;border:1px solid #30291d;
+  text-align:left;width:100%;padding:11px;
+  font-size:12px;font-weight:normal;overflow-wrap:anywhere;
+}
+.history-item.active {border-color:var(--gold);color:var(--gold)}
+.history-empty {color:#888;font-size:12px;line-height:1.6}
+.chat-area {min-width:0}
+#chat {
+  height:390px;overflow-y:auto;background:#0b0b0b;
+  border:1px solid var(--border);border-radius:12px;
+  padding:15px;margin:0 0 15px;
+}
+.message {
+  padding:13px;margin:10px 0;border-radius:10px;
+  line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.user {background:#292317;margin-left:12%}
+.ai {
+  background:#191919;border-left:3px solid var(--gold);
+  margin-right:8%;
+}
+.message strong {
+  color:var(--gold);display:block;margin-bottom:5px;
+}
+.chat-input {display:flex;gap:8px;align-items:center}
+.chat-input textarea {margin:0;min-height:52px;resize:vertical}
+.chat-input button {min-height:52px}
+#chatStatus {
+  color:#999;font-size:12px;margin-top:12px;line-height:1.6;
+}
 footer {
-  text-align: center;
-  color: #777;
-  padding: 30px 15px;
-  border-top: 1px solid var(--border);
-  font-size: 12px;
+  text-align:center;color:#777;padding:30px 15px;
+  border-top:1px solid var(--border);font-size:12px;
 }
-
-.hidden { display: none !important; }
-
-@media(max-width:600px) {
-  header { padding: 18px; }
-  main { padding: 30px 14px; }
-  .tools { grid-template-columns: repeat(2, 1fr); }
-  .auth, .workspace { padding: 17px; }
-  #chat { height: 330px; }
-  .chat-input { align-items: stretch; }
+.hidden {display:none!important}
+@media(max-width:650px) {
+  header {padding:18px}
+  main {padding:25px 12px}
+  .tools {grid-template-columns:repeat(2,1fr)}
+  .auth,.workspace {padding:16px}
+  .workspace-layout {grid-template-columns:1fr}
+  #historyList {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    max-height:180px;
+  }
+  #chat {height:330px}
+  .chat-input {align-items:stretch}
 }
 </style>
 </head>
@@ -241,10 +150,7 @@ footer {
 <section class="hero">
   <div class="tag">HUMAN × AI · GLOBAL TECHNOLOGY</div>
   <h1>Think smarter.<br><span class="gold">Build beyond.</span></h1>
-  <p>
-    Welcome to NEXVORA AI — your intelligent digital workspace
-    for business, creativity, technology and productivity.
-  </p>
+  <p>Welcome to NEXVORA AI — your intelligent digital workspace for business, creativity, technology and productivity.</p>
 </section>
 
 <section class="tools">
@@ -256,91 +162,77 @@ footer {
 
 <section class="auth" id="authSection">
   <h2>Welcome to NEXVORA AI</h2>
-  <p style="color:#aaa">
-    Sign in or create your account to start using your AI assistant.
-  </p>
+  <p style="color:#aaa">Sign in or create your account to start using your AI assistant.</p>
 
-  <input id="email" type="email"
-    placeholder="Your email address" autocomplete="email">
-
-  <input id="password" type="password"
-    placeholder="Password" autocomplete="current-password">
+  <input id="email" type="email" placeholder="Your email address" autocomplete="email">
+  <input id="password" type="password" placeholder="Password" autocomplete="current-password">
 
   <div class="actions">
     <button id="loginBtn" onclick="signIn()">Sign In</button>
-    <button class="secondary" id="signupBtn"
-      onclick="signUp()">Create Account</button>
+    <button class="secondary" id="signupBtn" onclick="signUp()">Create Account</button>
   </div>
 
-  <button class="secondary" id="resetBtn"
-    onclick="resetPassword()" style="margin-top:12px">
-    Forgot Password?
-  </button>
-
-  <div id="status" role="status">
-    Enter your email and password to continue.
-  </div>
+  <button class="secondary" id="resetBtn" onclick="resetPassword()" style="margin-top:12px">Forgot Password?</button>
+  <div id="status" role="status">Enter your email and password to continue.</div>
 </section>
 
 <section class="auth hidden" id="recoverySection">
   <h2>Create New Password</h2>
-  <p style="color:#aaa">
-    Choose a new password for your NEXVORA AI account.
-  </p>
-
-  <input id="newPassword" type="password"
-    placeholder="Enter new password"
-    autocomplete="new-password">
-
-  <button id="updatePasswordBtn"
-    onclick="updatePassword()">Save New Password</button>
-
+  <p style="color:#aaa">Choose a new password for your NEXVORA AI account.</p>
+  <input id="newPassword" type="password" placeholder="Enter new password" autocomplete="new-password">
+  <button id="updatePasswordBtn" onclick="updatePassword()">Save New Password</button>
   <div id="recoveryStatus" role="status"></div>
 </section>
 
 <section class="workspace hidden" id="workspace">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+
+  <div class="workspace-top">
     <div>
-      <div class="tag">YOUR AI WORKSPACE</div>
+      <div class="tag">YOUR DIGITAL WORKSPACE</div>
       <h2 style="margin-bottom:5px">NEXVORA AI</h2>
+      <div id="accountEmail" style="font-size:12px;color:#999"></div>
     </div>
     <button class="secondary" onclick="signOut()">Sign Out</button>
   </div>
 
-  <p style="color:#999;font-size:13px">
-    Ask anything. Build something intelligent.
-  </p>
+  <div class="workspace-layout">
 
-  <div id="chat" aria-live="polite">
-    <div class="message ai">
-      <strong>NEXVORA AI</strong>
-      Hello! Welcome to NEXVORA AI. How can I help you today?
+    <aside class="history-panel">
+      <button onclick="newChat()" style="width:100%;margin-bottom:15px">+ New Chat</button>
+      <div class="history-heading">✦ CHAT HISTORY</div>
+      <div id="historyList">
+        <div class="history-empty">Your conversations will appear here.</div>
+      </div>
+    </aside>
+
+    <div class="chat-area">
+      <div id="chat" aria-live="polite">
+        <div class="message ai">
+          <strong>NEXVORA AI</strong>
+          Hello! Welcome to NEXVORA AI. How can I help you today?
+        </div>
+      </div>
+
+      <div class="chat-input">
+        <textarea id="question" placeholder="Ask NEXVORA AI anything..." rows="2"></textarea>
+        <button id="sendBtn" onclick="sendMessage()">Send</button>
+      </div>
+
+      <div id="chatStatus" role="status">Connected workspace</div>
     </div>
-  </div>
 
-  <div class="chat-input">
-    <textarea id="question"
-      placeholder="Ask NEXVORA AI anything..."
-      rows="2"></textarea>
-    <button id="sendBtn" onclick="sendMessage()">Send</button>
-  </div>
-
-  <div id="chatStatus" role="status"
-    style="color:#999;font-size:12px;margin-top:12px">
-    Connected workspace
   </div>
 </section>
 
 </main>
 
 <footer>
-  NEXVORA AI · Building intelligent digital experiences.<br><br>
+  NEXVORA AI · HUMAN × AI · Your intelligent workspace<br><br>
   © 2026 NEXVORA. All rights reserved.
 </footer>
 
 <script>
-const SUPABASE_URL =
-  "https://xkuqmbzbvzwlyudnpxps.supabase.co";
+const SUPABASE_URL = "https://xkuqmbzbvzwlyudnpxps.supabase.co";
 
 const SUPABASE_KEY =
   "sb_publishable_RGGGjf8R4FGLzNV4QqAWKw_9vJtFGR3";
@@ -358,8 +250,11 @@ const recoverySection = document.getElementById("recoverySection");
 const workspace = document.getElementById("workspace");
 const statusBox = document.getElementById("status");
 const chat = document.getElementById("chat");
+const historyList = document.getElementById("historyList");
 
 let recoveryMode = false;
+let currentConversationId = null;
+let sending = false;
 
 function showStatus(message) {
   statusBox.textContent = message;
@@ -370,6 +265,15 @@ function updateUI(session) {
   workspace.classList.toggle("hidden", !session);
   recoverySection.classList.add("hidden");
   recoveryMode = false;
+
+  if (session) {
+    document.getElementById("accountEmail").textContent =
+      session.user.email || "";
+  } else {
+    currentConversationId = null;
+    historyList.replaceChildren();
+    resetChatDisplay();
+  }
 }
 
 function showRecovery() {
@@ -380,9 +284,9 @@ function showRecovery() {
 }
 
 function setAuthLoading(loading) {
-  document.getElementById("loginBtn").disabled = loading;
-  document.getElementById("signupBtn").disabled = loading;
-  document.getElementById("resetBtn").disabled = loading;
+  ["loginBtn", "signupBtn", "resetBtn"].forEach(id => {
+    document.getElementById(id).disabled = loading;
+  });
 }
 
 function addMessage(sender, message, type) {
@@ -395,20 +299,34 @@ function addMessage(sender, message, type) {
   const content = document.createElement("div");
   content.textContent = message;
 
-  item.appendChild(heading);
-  item.appendChild(content);
+  item.append(heading, content);
   chat.appendChild(item);
   chat.scrollTop = chat.scrollHeight;
 
   return item;
 }
 
+function resetChatDisplay() {
+  chat.replaceChildren();
+  addMessage(
+    "NEXVORA AI",
+    "Hello! Welcome to NEXVORA AI. How can I help you today?",
+    "ai"
+  );
+}
+
+function setChatStatus(message) {
+  document.getElementById("chatStatus").textContent = message;
+}
+
+// Authentication
+
 async function signUp() {
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
 
   if (!email || password.length < 6) {
-    showStatus("Enter a valid email and a password of at least 6 characters.");
+    showStatus("Enter a valid email and password of at least 6 characters.");
     return;
   }
 
@@ -416,20 +334,16 @@ async function signUp() {
   showStatus("Creating your account...");
 
   try {
-    const {data, error} = await db.auth.signUp({
-      email,
-      password
-    });
-
+    const {data,error} = await db.auth.signUp({email,password});
     if (error) throw error;
 
     if (data.session) {
       updateUI(data.session);
-      showStatus("Account created successfully.");
+      await loadConversationList();
     } else {
       showStatus("Account created. Check your email to confirm your account, then sign in.");
     }
-  } catch (error) {
+  } catch(error) {
     showStatus(error.message || "Account creation failed.");
   } finally {
     setAuthLoading(false);
@@ -449,16 +363,13 @@ async function signIn() {
   showStatus("Signing in...");
 
   try {
-    const {data, error} = await db.auth.signInWithPassword({
-      email,
-      password
-    });
-
+    const {data,error} = await db.auth.signInWithPassword({email,password});
     if (error) throw error;
 
     updateUI(data.session);
+    await loadConversationList();
     showStatus("Welcome to NEXVORA AI.");
-  } catch (error) {
+  } catch(error) {
     showStatus(error.message || "Sign in failed.");
   } finally {
     setAuthLoading(false);
@@ -477,14 +388,12 @@ async function resetPassword() {
   showStatus("Sending password recovery email...");
 
   try {
-    const {error} = await db.auth.resetPasswordForEmail(email, {
+    const {error} = await db.auth.resetPasswordForEmail(email,{
       redirectTo: window.location.origin + "/AI/?type=recovery"
     });
-
     if (error) throw error;
-
-    showStatus("Password recovery email sent. Please check your inbox.");
-  } catch (error) {
+    showStatus("Password recovery email sent. Check your inbox.");
+  } catch(error) {
     showStatus(error.message || "Could not send recovery email.");
   } finally {
     setAuthLoading(false);
@@ -493,8 +402,8 @@ async function resetPassword() {
 
 async function updatePassword() {
   const password = document.getElementById("newPassword").value;
-  const recoveryStatus = document.getElementById("recoveryStatus");
   const button = document.getElementById("updatePasswordBtn");
+  const recoveryStatus = document.getElementById("recoveryStatus");
 
   if (password.length < 8) {
     recoveryStatus.textContent = "Password must be at least 8 characters.";
@@ -506,15 +415,13 @@ async function updatePassword() {
 
   try {
     const {error} = await db.auth.updateUser({password});
-
     if (error) throw error;
 
     await db.auth.signOut();
     updateUI(null);
-
     document.getElementById("newPassword").value = "";
-    showStatus("Password updated successfully. Please sign in with your new password.");
-  } catch (error) {
+    showStatus("Password updated. Please sign in again.");
+  } catch(error) {
     recoveryStatus.textContent = error.message || "Password update failed.";
   } finally {
     button.disabled = false;
@@ -525,7 +432,7 @@ async function signOut() {
   const {error} = await db.auth.signOut();
 
   if (error) {
-    document.getElementById("chatStatus").textContent = error.message;
+    setChatStatus(error.message);
     return;
   }
 
@@ -533,18 +440,173 @@ async function signOut() {
   showStatus("You have signed out.");
 }
 
+// Conversation history
+
+async function loadConversationList() {
+  const {data:sessionData,error:sessionError} =
+    await db.auth.getSession();
+
+  if (sessionError || !sessionData.session) return;
+
+  const {data,error} = await db
+    .from("nexvora_conversations")
+    .select("id,title,updated_at")
+    .order("updated_at",{ascending:false});
+
+  if (error) {
+    setChatStatus("Could not load chat history: " + error.message);
+    return;
+  }
+
+  historyList.replaceChildren();
+
+  if (!data || data.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "history-empty";
+    empty.textContent = "No saved conversations yet. Start a new chat!";
+    historyList.appendChild(empty);
+    return;
+  }
+
+  data.forEach(conversation => {
+    const button = document.createElement("button");
+    button.className = "history-item" +
+      (conversation.id === currentConversationId ? " active" : "");
+    button.textContent = conversation.title || "New Conversation";
+
+    button.addEventListener("click",() => {
+      loadConversation(conversation.id);
+    });
+
+    historyList.appendChild(button);
+  });
+}
+
+async function createConversation(firstMessage) {
+  const {data:sessionData,error:sessionError} =
+    await db.auth.getSession();
+
+  if (sessionError) throw sessionError;
+
+  const session = sessionData.session;
+  if (!session) throw new Error("Please sign in again.");
+
+  const title = firstMessage.slice(0,60) +
+    (firstMessage.length > 60 ? "..." : "");
+
+  const {data,error} = await db
+    .from("nexvora_conversations")
+    .insert({
+      user_id: session.user.id,
+      title: title
+    })
+    .select("id")
+    .single();
+
+  if (error) throw error;
+
+  currentConversationId = data.id;
+  return data.id;
+}
+
+async function saveMessage(conversationId,role,content) {
+  const {data:sessionData,error:sessionError} =
+    await db.auth.getSession();
+
+  if (sessionError) throw sessionError;
+
+  const session = sessionData.session;
+  if (!session) throw new Error("Please sign in again.");
+
+  const {error} = await db
+    .from("nexvora_messages")
+    .insert({
+      conversation_id: conversationId,
+      user_id: session.user.id,
+      role,
+      content
+    });
+
+  if (error) throw error;
+
+  const {error:updateError} = await db
+    .from("nexvora_conversations")
+    .update({updated_at:new Date().toISOString()})
+    .eq("id",conversationId);
+
+  if (updateError) throw updateError;
+}
+
+async function loadConversation(id) {
+  setChatStatus("Loading conversation...");
+
+  const {data:conversation,error:conversationError} =
+    await db
+      .from("nexvora_conversations")
+      .select("id,title")
+      .eq("id",id)
+      .single();
+
+  if (conversationError) {
+    setChatStatus("Could not load conversation: " + conversationError.message);
+    return;
+  }
+
+  const {data:messages,error} = await db
+    .from("nexvora_messages")
+    .select("id,role,content,created_at")
+    .eq("conversation_id",id)
+    .order("created_at",{ascending:true});
+
+  if (error) {
+    setChatStatus("Could not load messages: " + error.message);
+    return;
+  }
+
+  currentConversationId = conversation.id;
+  chat.replaceChildren();
+
+  if (!messages || messages.length === 0) {
+    resetChatDisplay();
+  } else {
+    messages.forEach(message => {
+      addMessage(
+        message.role === "user" ? "You" : "NEXVORA AI",
+        message.content,
+        message.role === "user" ? "user" : "ai"
+      );
+    });
+  }
+
+  await loadConversationList();
+  setChatStatus("Conversation loaded. Continue chatting!");
+}
+
+async function newChat() {
+  currentConversationId = null;
+  resetChatDisplay();
+  await loadConversationList();
+  setChatStatus("New conversation ready.");
+}
+
+// AI messaging
+
 async function sendMessage() {
+  if (sending) return;
+
   const input = document.getElementById("question");
   const button = document.getElementById("sendBtn");
-  const chatStatus = document.getElementById("chatStatus");
   const message = input.value.trim();
 
   if (!message) return;
 
+  sending = true;
   button.disabled = true;
 
+  let loading = null;
+
   try {
-    const {data: sessionData, error: sessionError} =
+    const {data:sessionData,error:sessionError} =
       await db.auth.getSession();
 
     if (sessionError) throw sessionError;
@@ -553,82 +615,103 @@ async function sendMessage() {
 
     if (!session) {
       updateUI(null);
-      chatStatus.textContent = "Please sign in again.";
-      return;
+      throw new Error("Please sign in again.");
     }
 
-    addMessage("You", message, "user");
     input.value = "";
-    chatStatus.textContent = "NEXVORA AI is thinking...";
 
-    const loading = addMessage(
+    // Create a conversation when necessary
+    if (!currentConversationId) {
+      await createConversation(message);
+    }
+
+    // Save user's message
+    await saveMessage(currentConversationId,"user",message);
+
+    addMessage("You",message,"user");
+
+    await loadConversationList();
+
+    setChatStatus("NEXVORA AI is thinking...");
+
+    loading = addMessage(
       "NEXVORA AI",
       "Preparing your response...",
       "ai"
     );
 
+    const response = await fetch(AI_ENDPOINT,{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "Authorization":"Bearer " + session.access_token,
+        "apikey":SUPABASE_KEY
+      },
+      body:JSON.stringify({message})
+    });
+
+    const raw = await response.text();
+    let result = {};
+
     try {
-      const response = await fetch(AI_ENDPOINT, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": "Bearer " + session.access_token,
-          "apikey": SUPABASE_KEY
-        },
-        body: JSON.stringify({message})
-      });
-
-      const raw = await response.text();
-      let result = {};
-
-      try {
-        result = JSON.parse(raw);
-      } catch {
-        throw new Error("The AI service returned an invalid response.");
-      }
-
-      if (!response.ok) {
-        if (response.status === 401) {
-          throw new Error("Your session expired. Please sign in again.");
-        }
-        throw new Error(result.error || result.message || "AI service error.");
-      }
-
-      const reply = result.reply || result.response || result.text;
-
-      if (!reply) {
-        throw new Error("NEXVORA AI returned an empty response.");
-      }
-
-      loading.remove();
-      addMessage("NEXVORA AI", reply, "ai");
-      chatStatus.textContent = "NEXVORA AI is ready.";
-
-    } catch (error) {
-      loading.remove();
-      addMessage(
-        "NEXVORA AI",
-        error.message || "Something went wrong. Please try again.",
-        "ai"
-      );
-      chatStatus.textContent = "Please try again.";
+      result = JSON.parse(raw);
+    } catch {
+      throw new Error("The AI service returned an invalid response.");
     }
-  } catch (error) {
-    chatStatus.textContent = error.message || "Unable to check your session.";
+
+    if (!response.ok) {
+      if (response.status === 401) {
+        throw new Error("Your session expired. Please sign in again.");
+      }
+      throw new Error(result.error || "AI service error.");
+    }
+
+    const reply = result.reply || result.response || result.text;
+
+    if (!reply) {
+      throw new Error("NEXVORA AI returned an empty response.");
+    }
+
+    // Save AI response
+    await saveMessage(currentConversationId,"assistant",reply);
+
+    loading.remove();
+    loading = null;
+
+    addMessage("NEXVORA AI",reply,"ai");
+
+    await loadConversationList();
+
+    setChatStatus("NEXVORA AI is ready. Your conversation is saved.");
+
+  } catch(error) {
+    if (loading) loading.remove();
+
+    addMessage(
+      "NEXVORA AI",
+      error.message || "Something went wrong. Please try again.",
+      "ai"
+    );
+
+    setChatStatus("Please check your connection and try again.");
+
   } finally {
+    sending = false;
     button.disabled = false;
     input.focus();
   }
 }
 
-document.getElementById("question").addEventListener("keydown", (event) => {
+// Keyboard shortcut
+document.getElementById("question").addEventListener("keydown",event => {
   if (event.key === "Enter" && !event.shiftKey) {
     event.preventDefault();
     sendMessage();
   }
 });
 
-db.auth.onAuthStateChange((event, session) => {
+// Authentication state
+db.auth.onAuthStateChange((event,session) => {
   if (event === "PASSWORD_RECOVERY") {
     showRecovery();
     return;
@@ -636,11 +719,16 @@ db.auth.onAuthStateChange((event, session) => {
 
   if (!recoveryMode) {
     updateUI(session);
+
+    if (session) {
+      setTimeout(() => loadConversationList(),0);
+    }
   }
 });
 
+// Initial loading
 (async function initialize() {
-  const {data, error} = await db.auth.getSession();
+  const {data,error} = await db.auth.getSession();
 
   if (error) {
     showStatus("Unable to check your session. Please refresh.");
@@ -654,6 +742,10 @@ db.auth.onAuthStateChange((event, session) => {
     showRecovery();
   } else {
     updateUI(data.session);
+
+    if (data.session) {
+      await loadConversationList();
+    }
   }
 })();
 </script>
