@@ -6,51 +6,121 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090909">
 <title>NEXVORA AI — Intelligent Workspace</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-:root{--bg:#090909;--panel:#141414;--gold:#d8b66a;--light:#f3dfa5;--text:#f8f6f0;--muted:#aaa}
+:root{
+  --bg:#090909;
+  --panel:#141414;
+  --gold:#d8b66a;
+  --light:#f3dfa5;
+  --text:#f8f6f0;
+  --muted:#aaa;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
-header{height:70px;border-bottom:1px solid #ffffff18;display:flex;align-items:center;justify-content:space-between;padding:0 6%;background:#101010}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Arial,sans-serif;min-height:100vh;
+}
+header{
+  min-height:70px;border-bottom:1px solid #ffffff18;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 6%;background:#101010;gap:12px;
+}
 .logo{font-size:23px;font-weight:800;letter-spacing:4px;color:var(--light)}
 .logo span{color:white}
-.tag{color:var(--gold);font-size:12px;letter-spacing:2px}
-main{width:min(760px,92%);margin:45px auto}
-.panel{background:var(--panel);border:1px solid #ffffff18;border-radius:14px;padding:28px}
-h1{font-size:30px;margin:0 0 8px}
+.tag{color:var(--gold);font-size:11px;letter-spacing:2px}
+main{width:min(900px,94%);margin:35px auto}
+.panel{
+  background:var(--panel);border:1px solid #ffffff18;
+  border-radius:14px;padding:25px;margin-bottom:20px;
+}
+h1{font-size:28px;margin:0 0 8px}
 h1 em{font-style:normal;color:var(--light)}
-.subtitle{color:var(--muted);margin:0 0 25px;line-height:1.6}
-input,textarea{width:100%;padding:15px;margin:8px 0;background:#090909;border:1px solid #38332a;border-radius:8px;color:white;font-size:16px}
-button{padding:13px 20px;border:0;border-radius:7px;background:linear-gradient(120deg,var(--gold),var(--light));color:#15120b;font-weight:bold;font-size:15px;cursor:pointer}
-button:disabled{opacity:.5;cursor:wait}
+h2{font-size:21px;margin:0 0 15px;color:var(--light)}
+.subtitle{color:var(--muted);line-height:1.6;margin:0 0 22px}
+input,textarea{
+  width:100%;padding:15px;margin:8px 0;background:#090909;
+  border:1px solid #38332a;border-radius:8px;color:white;font-size:16px;
+}
+button{
+  padding:13px 20px;border:0;border-radius:7px;
+  background:linear-gradient(120deg,var(--gold),var(--light));
+  color:#15120b;font-weight:bold;font-size:14px;cursor:pointer;
+}
+button:disabled{opacity:.5;cursor:not-allowed}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-.secondary{background:#28241c;color:var(--light);border:1px solid #8b7040}
-#status{color:var(--gold);font-size:14px;min-height:22px;margin:12px 0}
+.secondary{
+  background:#28241c;color:var(--light);
+  border:1px solid #8b7040;
+}
+#status,#chatStatus{
+  color:var(--gold);font-size:14px;min-height:20px;margin:12px 0;
+}
 #workspace{display:none}
-.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}
-#messages{height:380px;overflow-y:auto;background:#090909;border:1px solid #ffffff18;border-radius:10px;padding:16px}
-.message{padding:12px 14px;margin:10px 0;border-radius:9px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.topline{
+  display:flex;justify-content:space-between;
+  align-items:center;gap:12px;margin-bottom:18px;
+}
+.email{font-size:12px;color:var(--muted);margin-top:5px;overflow-wrap:anywhere}
+.stats{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:12px;margin-top:18px;
+}
+.stat{
+  background:#090909;border:1px solid #ffffff18;
+  border-radius:10px;padding:16px;
+}
+.stat small{color:var(--muted);display:block;margin-bottom:8px}
+.stat strong{font-size:22px;color:var(--light)}
+.plan-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
+}
+.plan{
+  background:#090909;border:1px solid #ffffff20;
+  border-radius:10px;padding:17px;
+}
+.plan h3{margin:0 0 10px;color:var(--light);font-size:18px}
+.plan p{font-size:13px;color:var(--muted);line-height:1.5;min-height:55px}
+.plan .limit{font-size:20px;font-weight:bold;margin:12px 0}
+.plan button{width:100%;font-size:12px;padding:11px}
+.plan button:disabled{opacity:.45}
+.note{color:var(--muted);font-size:12px;line-height:1.6;margin-top:14px}
+#messages{
+  height:380px;overflow-y:auto;background:#090909;
+  border:1px solid #ffffff18;border-radius:10px;padding:16px;
+}
+.message{
+  padding:12px 14px;margin:10px 0;border-radius:9px;
+  line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;
+}
 .user{background:#28241c;margin-left:35px}
 .ai{background:#191919;border:1px solid #ffffff12;margin-right:20px}
-.message strong{color:var(--light);display:block;font-size:12px;margin-bottom:5px}
+.message strong{
+  color:var(--light);display:block;font-size:12px;margin-bottom:5px;
+}
 .composer{display:flex;gap:10px;margin-top:14px}
 .composer textarea{resize:vertical;min-height:55px;max-height:140px;margin:0}
 .composer button{min-width:90px}
-footer{text-align:center;color:#777;font-size:12px;padding:30px}
-@media(max-width:520px){
-header{padding:0 5%;height:62px}
-.logo{font-size:19px}
-.tag{font-size:9px}
-main{margin:25px auto}
-.panel{padding:20px}
-h1{font-size:25px}
-#messages{height:55vh}
-.composer{flex-direction:column}
-.composer button{width:100%}
-.topline{align-items:flex-start}
+footer{text-align:center;color:#777;font-size:12px;padding:25px}
+@media(max-width:650px){
+  header{padding:12px 5%;min-height:62px}
+  .logo{font-size:19px}
+  .tag{font-size:9px}
+  main{margin:22px auto}
+  .panel{padding:18px}
+  h1{font-size:24px}
+  .stats,.plan-grid{grid-template-columns:1fr}
+  .stat{padding:13px}
+  #messages{height:50vh}
+  .composer{flex-direction:column}
+  .composer button{width:100%}
+  .topline{align-items:flex-start}
 }
 </style>
 </head>
+
 <body>
 
 <header>
@@ -59,9 +129,12 @@ h1{font-size:25px}
 </header>
 
 <main>
+
 <section class="panel" id="auth">
   <h1>Welcome to <em>NEXVORA AI</em></h1>
-  <p class="subtitle">Your intelligent workspace for ideas, business growth and productivity.</p>
+  <p class="subtitle">
+    Your intelligent workspace for ideas, business growth and productivity.
+  </p>
 
   <input id="email" type="email" placeholder="Your email address" autocomplete="email">
   <input id="password" type="password" placeholder="Password (minimum 6 characters)" autocomplete="current-password">
@@ -73,31 +146,99 @@ h1{font-size:25px}
   <div id="status" role="status"></div>
 </section>
 
-<section class="panel" id="workspace">
-  <div class="topline">
-    <div>
-      <strong style="color:var(--light)">NEXVORA AI</strong>
-      <div style="font-size:12px;color:var(--muted)">Your AI assistant</div>
+<section id="workspace">
+
+  <div class="panel">
+    <div class="topline">
+      <div>
+        <strong style="color:var(--light)">NEXVORA AI WORKSPACE</strong>
+        <div class="email" id="userEmail"></div>
+      </div>
+      <button class="secondary" onclick="logout()">Sign Out</button>
     </div>
-    <button class="secondary" onclick="logout()">Sign Out</button>
+    <h2>Your Customer Dashboard</h2>
+    <p class="subtitle">Manage your plan and monitor your AI workspace.</p>
+
+    <div class="stats">
+      <div class="stat">
+        <small>Current Plan</small>
+        <strong id="currentPlan">Loading...</strong>
+      </div>
+      <div class="stat">
+        <small>Messages Used This Month</small>
+        <strong id="messagesUsed">--</strong>
+      </div>
+      <div class="stat">
+        <small>Monthly Message Limit</small>
+        <strong id="messageLimit">--</strong>
+      </div>
+    </div>
+    <div class="note" id="dashboardStatus" role="status">
+      Loading your account information...
+    </div>
   </div>
 
-  <div id="messages" aria-live="polite">
-    <div class="message ai">
-      <strong>NEXVORA AI</strong>
-      Welcome! I'm NEXVORA AI. How can I help you today?
+  <div class="panel">
+    <h2>Choose Your Plan</h2>
+    <p class="subtitle">Select the level of workspace access that suits your needs.</p>
+
+    <div class="plan-grid">
+
+      <div class="plan">
+        <h3>Free</h3>
+        <p>Start exploring your NEXVORA AI workspace.</p>
+        <div class="limit">50 messages</div>
+        <button class="secondary" disabled>Default Plan</button>
+      </div>
+
+      <div class="plan">
+        <h3>Pro</h3>
+        <p>More room for your business and creative work.</p>
+        <div class="limit">1,000 messages</div>
+        <button disabled>Coming Soon</button>
+      </div>
+
+      <div class="plan">
+        <h3>Business</h3>
+        <p>Expanded usage for growing teams and businesses.</p>
+        <div class="limit">5,000 messages</div>
+        <button disabled>Coming Soon</button>
+      </div>
+
     </div>
+
+    <p class="note">
+      Pro and Business upgrades are not yet available. Secure payment and subscription activation will be added before customers can purchase these plans.
+    </p>
   </div>
 
-  <div class="composer">
-    <textarea id="prompt" placeholder="Ask NEXVORA AI anything..." rows="2"></textarea>
-    <button id="sendBtn" onclick="sendMessage()">Send</button>
+  <div class="panel">
+    <div class="topline">
+      <div>
+        <strong style="color:var(--light)">✦ NEXVORA AI ASSISTANT</strong>
+        <div class="email">Your intelligent digital workspace</div>
+      </div>
+      <button class="secondary" onclick="refreshDashboard()">Refresh Dashboard</button>
+    </div>
+
+    <div id="messages" aria-live="polite">
+      <div class="message ai">
+        <strong>NEXVORA AI</strong>
+        Hello! I am NEXVORA AI. How can I help you today?
+      </div>
+    </div>
+
+    <div class="composer">
+      <textarea id="prompt" placeholder="Ask NEXVORA AI anything..." rows="2"></textarea>
+      <button id="sendBtn" onclick="sendMessage()">Send</button>
+    </div>
+    <div id="chatStatus" role="status"></div>
   </div>
-  <div id="chatStatus" role="status"></div>
+
 </section>
 </main>
 
-<footer>© 2026 NEXVORA — Human × AI</footer>
+<footer>© 2026 NEXVORA — HUMAN × AI</footer>
 
 <script>
 const SUPABASE_URL = "https://xkuqmbzbvzwlyudnpxps.supabase.co";
@@ -111,6 +252,8 @@ const workspace = document.getElementById("workspace");
 const statusBox = document.getElementById("status");
 const chatStatus = document.getElementById("chatStatus");
 
+let currentSession = null;
+
 function showStatus(message) {
   statusBox.textContent = message;
 }
@@ -121,11 +264,16 @@ function setLoading(loading) {
 }
 
 function showWorkspace(session) {
+  currentSession = session;
   authPanel.style.display = "none";
   workspace.style.display = "block";
+  document.getElementById("userEmail").textContent =
+    session.user.email || "Signed in";
+  loadDashboard(session);
 }
 
 function showLogin() {
+  currentSession = null;
   workspace.style.display = "none";
   authPanel.style.display = "block";
 }
@@ -186,17 +334,95 @@ async function login() {
 
 async function logout() {
   const {error} = await db.auth.signOut();
+
   if (error) {
     chatStatus.textContent = error.message;
     return;
   }
+
   showLogin();
   showStatus("You have signed out.");
+}
+
+async function loadDashboard(session) {
+  const status = document.getElementById("dashboardStatus");
+  status.textContent = "Loading your account information...";
+
+  try {
+    const userId = session.user.id;
+
+    const {data: subscription, error: subError} = await db
+      .from("nexvora_subscriptions")
+      .select("plan_id,status")
+      .eq("user_id", userId)
+      .maybeSingle();
+
+    if (subError) throw subError;
+
+    if (!subscription) {
+      document.getElementById("currentPlan").textContent = "Not assigned";
+      document.getElementById("messagesUsed").textContent = "--";
+      document.getElementById("messageLimit").textContent = "--";
+      status.textContent =
+        "No subscription was found for this account. Please contact support.";
+      return;
+    }
+
+    const {data: plan, error: planError} = await db
+      .from("nexvora_plans")
+      .select("id,name,monthly_message_limit,price_cents")
+      .eq("id", subscription.plan_id)
+      .maybeSingle();
+
+    if (planError) throw planError;
+
+    if (!plan) {
+      throw new Error("Your subscription plan could not be found.");
+    }
+
+    const now = new Date();
+    const monthStart = new Date(
+      now.getFullYear(), now.getMonth(), 1
+    ).toISOString();
+
+    const nextMonth = new Date(
+      now.getFullYear(), now.getMonth() + 1, 1
+    ).toISOString();
+
+    const {count, error: usageError} = await db
+      .from("nexvora_usage")
+      .select("id", {count:"exact", head:true})
+      .eq("user_id", userId)
+      .eq("feature", "ai_chat")
+      .gte("created_at", monthStart)
+      .lt("created_at", nextMonth);
+
+    if (usageError) throw usageError;
+
+    document.getElementById("currentPlan").textContent = plan.name;
+    document.getElementById("messagesUsed").textContent = count ?? 0;
+    document.getElementById("messageLimit").textContent =
+      plan.monthly_message_limit;
+
+    status.textContent =
+      "Subscription status: " + (subscription.status || "Active") +
+      ". Usage is based on records currently saved in your account.";
+
+  } catch (error) {
+    console.error("Dashboard error:", error);
+    status.textContent =
+      "Dashboard could not load: " + (error.message || "Please try again.");
+  }
+}
+
+function refreshDashboard() {
+  if (currentSession) loadDashboard(currentSession);
 }
 
 function addMessage(role, text) {
   const box = document.getElementById("messages");
   const item = document.createElement("div");
+
   item.className = "message " + (role === "user" ? "user" : "ai");
 
   const label = document.createElement("strong");
@@ -218,7 +444,9 @@ async function sendMessage() {
 
   if (!message) return;
 
-  const {data: sessionData, error: sessionError} = await db.auth.getSession();
+  const {data: sessionData, error: sessionError} =
+    await db.auth.getSession();
+
   const session = sessionData?.session;
 
   if (sessionError || !session) {
@@ -246,7 +474,10 @@ async function sendMessage() {
     const result = await response.json();
 
     if (!response.ok) {
-      throw new Error(result.error || result.message || "AI request failed. HTTP " + response.status);
+      throw new Error(
+        result.error || result.message ||
+        "AI request failed. HTTP " + response.status
+      );
     }
 
     if (!result.reply) {
@@ -255,8 +486,14 @@ async function sendMessage() {
 
     addMessage("ai", result.reply);
     chatStatus.textContent = "";
+
+    // Refresh displayed account information after a successful reply.
+    // Accurate usage requires the backend to write usage records.
+    loadDashboard(session);
+
   } catch (error) {
-    chatStatus.textContent = error.message || "Unable to connect to NEXVORA AI.";
+    chatStatus.textContent =
+      error.message || "Unable to connect to NEXVORA AI.";
   } finally {
     button.disabled = false;
     input.focus();
@@ -271,18 +508,30 @@ document.getElementById("prompt").addEventListener("keydown", function(event) {
 });
 
 db.auth.onAuthStateChange((event, session) => {
-  if (session) showWorkspace(session);
-  else showLogin();
+  if (session) {
+    currentSession = session;
+    authPanel.style.display = "none";
+    workspace.style.display = "block";
+    document.getElementById("userEmail").textContent =
+      session.user.email || "Signed in";
+  } else {
+    showLogin();
+  }
 });
 
 (async function initialize() {
   const {data, error} = await db.auth.getSession();
+
   if (error) {
     showStatus("Unable to check your session. Please refresh.");
     return;
   }
-  if (data.session) showWorkspace(data.session);
+
+  if (data.session) {
+    showWorkspace(data.session);
+  }
 })();
 </script>
+
 </body>
 </html>
