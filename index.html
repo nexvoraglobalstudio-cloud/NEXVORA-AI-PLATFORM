@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090909">
 <title>NEXVORA AI | Intelligent Workspace</title>
 
@@ -35,10 +35,10 @@ main {max-width:1100px;margin:auto;padding:35px 18px}
 .hero p {color:var(--muted);line-height:1.7}
 .tag {letter-spacing:3px;font-size:11px}
 .auth,.workspace {
-  max-width:850px;margin:25px auto;background:var(--panel);
+  max-width:1000px;margin:25px auto;background:var(--panel);
   border:1px solid var(--border);border-radius:16px;padding:24px;
 }
-h2 {color:var(--gold)}
+h2,h3 {color:var(--gold)}
 input,textarea {
   width:100%;background:#090909;color:white;
   border:1px solid #403727;border-radius:9px;
@@ -49,7 +49,7 @@ button {
   background:var(--gold);color:#111;border:none;
   padding:12px 18px;border-radius:8px;font-weight:bold;cursor:pointer;
 }
-button:disabled {opacity:.5;cursor:wait}
+button:disabled {opacity:.5;cursor:not-allowed}
 .secondary {
   background:transparent;border:1px solid var(--gold);color:var(--gold);
 }
@@ -69,6 +69,47 @@ button:disabled {opacity:.5;cursor:wait}
 .workspace-top {
   display:flex;justify-content:space-between;
   align-items:center;gap:10px;flex-wrap:wrap;
+}
+.dashboard {
+  margin-top:25px;padding:20px;background:#0d0d0d;
+  border:1px solid var(--border);border-radius:14px;
+}
+.dashboard-intro p,.billing-card p {
+  color:var(--muted);font-size:13px;line-height:1.6;
+}
+.dashboard-grid,.plan-grid {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px;margin-top:18px;
+}
+.dashboard-card,.plan-card,.billing-card {
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:12px;padding:17px;min-width:0;
+}
+.dashboard-label {
+  font-size:10px;letter-spacing:1.5px;color:var(--muted);
+  margin-bottom:12px;
+}
+.dashboard-value {
+  color:var(--gold);font-size:17px;font-weight:bold;
+  overflow-wrap:anywhere;
+}
+.plan-heading {margin-top:30px}
+.plan-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+.plan-card h3 {letter-spacing:2px}
+.plan-card p {color:var(--muted);font-size:13px;line-height:1.6}
+.plan-price {font-size:20px;color:var(--gold);font-weight:bold;margin:15px 0}
+.plan-card button {width:100%;margin-top:10px}
+.plan-card.featured {border-color:var(--gold)}
+.billing-card {margin-top:18px}
+.billing-card h3 {margin-top:0}
+#dashboardStatus {font-size:12px;color:var(--muted);margin-top:15px}
+.usage-bar {
+  height:7px;background:#30291d;border-radius:10px;
+  overflow:hidden;margin-top:12px;
+}
+#usageProgress {
+  height:100%;width:0;background:var(--gold);
+  transition:width .3s;
 }
 .workspace-layout {
   display:grid;grid-template-columns:220px minmax(0,1fr);
@@ -122,11 +163,14 @@ footer {
   border-top:1px solid var(--border);font-size:12px;
 }
 .hidden {display:none!important}
-@media(max-width:650px) {
+@media(max-width:700px) {
   header {padding:18px}
   main {padding:25px 12px}
   .tools {grid-template-columns:repeat(2,1fr)}
   .auth,.workspace {padding:16px}
+  .dashboard {padding:13px}
+  .dashboard-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .plan-grid {grid-template-columns:1fr}
   .workspace-layout {grid-template-columns:1fr}
   #historyList {
     display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
@@ -160,6 +204,8 @@ footer {
   <div class="tool">✦ Productivity</div>
 </section>
 
+<!-- AUTHENTICATION -->
+
 <section class="auth" id="authSection">
   <h2>Welcome to NEXVORA AI</h2>
   <p style="color:#aaa">Sign in or create your account to start using your AI assistant.</p>
@@ -184,6 +230,8 @@ footer {
   <div id="recoveryStatus" role="status"></div>
 </section>
 
+<!-- CUSTOMER WORKSPACE -->
+
 <section class="workspace hidden" id="workspace">
 
   <div class="workspace-top">
@@ -194,6 +242,88 @@ footer {
     </div>
     <button class="secondary" onclick="signOut()">Sign Out</button>
   </div>
+
+  <!-- CUSTOMER DASHBOARD -->
+
+  <section class="dashboard">
+
+    <div class="dashboard-intro">
+      <div class="tag">CUSTOMER ACCOUNT</div>
+      <h2>My Dashboard</h2>
+      <p>Manage your NEXVORA account, subscription and AI activity.</p>
+    </div>
+
+    <div class="dashboard-grid">
+
+      <div class="dashboard-card">
+        <div class="dashboard-label">ACCOUNT EMAIL</div>
+        <div class="dashboard-value" id="dashboardEmail">Loading...</div>
+      </div>
+
+      <div class="dashboard-card">
+        <div class="dashboard-label">CURRENT PLAN</div>
+        <div class="dashboard-value" id="currentPlan">Loading...</div>
+      </div>
+
+      <div class="dashboard-card">
+        <div class="dashboard-label">MONTHLY AI USAGE</div>
+        <div class="dashboard-value" id="monthlyUsage">Loading...</div>
+        <div class="usage-bar">
+          <div id="usageProgress"></div>
+        </div>
+      </div>
+
+      <div class="dashboard-card">
+        <div class="dashboard-label">ACCOUNT STATUS</div>
+        <div class="dashboard-value" id="accountStatus">Checking...</div>
+      </div>
+
+    </div>
+
+    <h3 class="plan-heading">Choose Your Growth Plan</h3>
+
+    <div class="plan-grid">
+
+      <div class="plan-card" id="freePlanCard">
+        <h3>FREE</h3>
+        <div class="plan-price">$0 / month</div>
+        <p>50 AI messages per month.</p>
+        <p>Essential AI workspace.</p>
+        <button id="freePlanButton" disabled>Current Plan</button>
+      </div>
+
+      <div class="plan-card featured" id="proPlanCard">
+        <h3>PRO</h3>
+        <div class="plan-price">Coming Soon</div>
+        <p>Up to 1,000 AI messages per month.</p>
+        <p>Designed for professionals.</p>
+        <button class="secondary" disabled>Upgrade Coming Soon</button>
+      </div>
+
+      <div class="plan-card" id="businessPlanCard">
+        <h3>BUSINESS</h3>
+        <div class="plan-price">Coming Soon</div>
+        <p>Up to 5,000 AI messages per month.</p>
+        <p>Designed for growing businesses.</p>
+        <button class="secondary" disabled>Upgrade Coming Soon</button>
+      </div>
+
+    </div>
+
+    <div class="billing-card">
+      <h3>Billing & Subscription</h3>
+      <p id="billingStatus">
+        Checking subscription information...
+      </p>
+    </div>
+
+    <div id="dashboardStatus" role="status">
+      Loading customer information...
+    </div>
+
+  </section>
+
+  <!-- CHAT HISTORY AND AI -->
 
   <div class="workspace-layout">
 
@@ -222,8 +352,8 @@ footer {
     </div>
 
   </div>
-</section>
 
+</section>
 </main>
 
 <footer>
@@ -232,7 +362,10 @@ footer {
 </footer>
 
 <script>
-const SUPABASE_URL = "https://xkuqmbzbvzwlyudnpxps.supabase.co";
+// CONFIGURATION
+
+const SUPABASE_URL =
+  "https://xkuqmbzbvzwlyudnpxps.supabase.co";
 
 const SUPABASE_KEY =
   "sb_publishable_RGGGjf8R4FGLzNV4QqAWKw_9vJtFGR3";
@@ -245,6 +378,8 @@ const db = window.supabase.createClient(
   SUPABASE_KEY
 );
 
+// ELEMENTS
+
 const authSection = document.getElementById("authSection");
 const recoverySection = document.getElementById("recoverySection");
 const workspace = document.getElementById("workspace");
@@ -256,19 +391,57 @@ let recoveryMode = false;
 let currentConversationId = null;
 let sending = false;
 
+// GENERAL FUNCTIONS
+
 function showStatus(message) {
   statusBox.textContent = message;
 }
 
+function setChatStatus(message) {
+  document.getElementById("chatStatus").textContent = message;
+}
+
+function addMessage(sender,message,type) {
+  const item = document.createElement("div");
+  item.className = "message " + type;
+
+  const heading = document.createElement("strong");
+  heading.textContent = sender;
+
+  const content = document.createElement("div");
+  content.textContent = message;
+
+  item.append(heading,content);
+  chat.appendChild(item);
+  chat.scrollTop = chat.scrollHeight;
+
+  return item;
+}
+
+function resetChatDisplay() {
+  chat.replaceChildren();
+
+  addMessage(
+    "NEXVORA AI",
+    "Hello! Welcome to NEXVORA AI. How can I help you today?",
+    "ai"
+  );
+}
+
+// AUTHENTICATION UI
+
 function updateUI(session) {
-  authSection.classList.toggle("hidden", !!session);
-  workspace.classList.toggle("hidden", !session);
+  authSection.classList.toggle("hidden",!!session);
+  workspace.classList.toggle("hidden",!session);
   recoverySection.classList.add("hidden");
-  recoveryMode = false;
 
   if (session) {
-    document.getElementById("accountEmail").textContent =
-      session.user.email || "";
+    const email = session.user.email || "";
+
+    document.getElementById("accountEmail").textContent = email;
+    document.getElementById("dashboardEmail").textContent = email;
+
+    loadDashboard(session);
   } else {
     currentConversationId = null;
     historyList.replaceChildren();
@@ -284,42 +457,166 @@ function showRecovery() {
 }
 
 function setAuthLoading(loading) {
-  ["loginBtn", "signupBtn", "resetBtn"].forEach(id => {
+  ["loginBtn","signupBtn","resetBtn"].forEach(id => {
     document.getElementById(id).disabled = loading;
   });
 }
 
-function addMessage(sender, message, type) {
-  const item = document.createElement("div");
-  item.className = "message " + type;
+// CUSTOMER DASHBOARD
 
-  const heading = document.createElement("strong");
-  heading.textContent = sender;
+async function loadDashboard(session) {
+  const dashboardStatus =
+    document.getElementById("dashboardStatus");
 
-  const content = document.createElement("div");
-  content.textContent = message;
+  dashboardStatus.textContent =
+    "Loading your account information...";
 
-  item.append(heading, content);
-  chat.appendChild(item);
-  chat.scrollTop = chat.scrollHeight;
+  try {
+    if (!session || !session.user) {
+      throw new Error("Please sign in again.");
+    }
 
-  return item;
+    const userId = session.user.id;
+
+    document.getElementById("dashboardEmail").textContent =
+      session.user.email || "Not available";
+
+    // Load customer subscription
+
+    const {data:subscription,error:subscriptionError} =
+      await db
+        .from("nexvora_subscriptions")
+        .select("plan_id,status")
+        .eq("user_id",userId)
+        .maybeSingle();
+
+    if (subscriptionError) throw subscriptionError;
+
+    if (!subscription) {
+      document.getElementById("currentPlan").textContent =
+        "Not assigned";
+
+      document.getElementById("accountStatus").textContent =
+        "Pending";
+
+      document.getElementById("billingStatus").textContent =
+        "No subscription record found. Please contact support.";
+
+      document.getElementById("monthlyUsage").textContent =
+        "Unavailable";
+
+      dashboardStatus.textContent =
+        "Subscription record is not available.";
+
+      return;
+    }
+
+    // Load plan details
+
+    const {data:plan,error:planError} = await db
+      .from("nexvora_plans")
+      .select("id,name,monthly_message_limit")
+      .eq("id",subscription.plan_id)
+      .single();
+
+    if (planError) throw planError;
+
+    document.getElementById("currentPlan").textContent =
+      plan.name;
+
+    document.getElementById("accountStatus").textContent =
+      subscription.status;
+
+    // Current month boundaries
+
+    const now = new Date();
+
+    const monthStart = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      1
+    ).toISOString();
+
+    const nextMonth = new Date(
+      now.getFullYear(),
+      now.getMonth()+1,
+      1
+    ).toISOString();
+
+    // Load recorded monthly usage
+
+    const {count:usageCount,error:usageError} = await db
+      .from("nexvora_usage")
+      .select("id",{count:"exact",head:true})
+      .eq("user_id",userId)
+      .eq("feature","ai_chat")
+      .gte("created_at",monthStart)
+      .lt("created_at",nextMonth);
+
+    if (usageError) throw usageError;
+
+    const used = usageCount || 0;
+    const limit = plan.monthly_message_limit;
+    const remaining = Math.max(0,limit-used);
+
+    document.getElementById("monthlyUsage").textContent =
+      used + " / " + limit;
+
+    const percentage = limit > 0
+      ? Math.min(100,(used/limit)*100)
+      : 0;
+
+    document.getElementById("usageProgress").style.width =
+      percentage + "%";
+
+    // Plan selection display
+
+    document.getElementById("freePlanButton").textContent =
+      plan.id === "free" ? "Current Plan" : "Available Plan";
+
+    document.getElementById("freePlanButton").disabled =
+      true;
+
+    ["free","pro","business"].forEach(id => {
+      document.getElementById(id + "PlanCard")
+        .style.borderColor =
+          id === plan.id ? "var(--gold)" : "var(--border)";
+    });
+
+    // Billing information
+
+    if (plan.id === "free") {
+      document.getElementById("billingStatus").textContent =
+        "Free subscription active. No paid billing is currently enabled.";
+    } else {
+      document.getElementById("billingStatus").textContent =
+        "Plan: " + plan.name + ". Status: " +
+        subscription.status +
+        ". Payment processing requires billing integration.";
+    }
+
+    dashboardStatus.textContent =
+      "Dashboard updated. " + remaining +
+      " recorded usage units remaining this month.";
+
+  } catch(error) {
+    console.error("Dashboard error:",error);
+
+    dashboardStatus.textContent =
+      "Could not load dashboard: " + error.message;
+
+    document.getElementById("currentPlan").textContent =
+      "Unavailable";
+
+    document.getElementById("monthlyUsage").textContent =
+      "Unavailable";
+
+    document.getElementById("accountStatus").textContent =
+      "Check connection";
+  }
 }
 
-function resetChatDisplay() {
-  chat.replaceChildren();
-  addMessage(
-    "NEXVORA AI",
-    "Hello! Welcome to NEXVORA AI. How can I help you today?",
-    "ai"
-  );
-}
-
-function setChatStatus(message) {
-  document.getElementById("chatStatus").textContent = message;
-}
-
-// Authentication
+// AUTHENTICATION
 
 async function signUp() {
   const email = document.getElementById("email").value.trim();
@@ -334,7 +631,11 @@ async function signUp() {
   showStatus("Creating your account...");
 
   try {
-    const {data,error} = await db.auth.signUp({email,password});
+    const {data,error} = await db.auth.signUp({
+      email,
+      password
+    });
+
     if (error) throw error;
 
     if (data.session) {
@@ -343,6 +644,7 @@ async function signUp() {
     } else {
       showStatus("Account created. Check your email to confirm your account, then sign in.");
     }
+
   } catch(error) {
     showStatus(error.message || "Account creation failed.");
   } finally {
@@ -363,12 +665,18 @@ async function signIn() {
   showStatus("Signing in...");
 
   try {
-    const {data,error} = await db.auth.signInWithPassword({email,password});
+    const {data,error} = await db.auth.signInWithPassword({
+      email,
+      password
+    });
+
     if (error) throw error;
 
     updateUI(data.session);
     await loadConversationList();
+
     showStatus("Welcome to NEXVORA AI.");
+
   } catch(error) {
     showStatus(error.message || "Sign in failed.");
   } finally {
@@ -389,10 +697,13 @@ async function resetPassword() {
 
   try {
     const {error} = await db.auth.resetPasswordForEmail(email,{
-      redirectTo: window.location.origin + "/AI/?type=recovery"
+      redirectTo:window.location.origin + "/AI/?type=recovery"
     });
+
     if (error) throw error;
+
     showStatus("Password recovery email sent. Check your inbox.");
+
   } catch(error) {
     showStatus(error.message || "Could not send recovery email.");
   } finally {
@@ -401,12 +712,18 @@ async function resetPassword() {
 }
 
 async function updatePassword() {
-  const password = document.getElementById("newPassword").value;
-  const button = document.getElementById("updatePasswordBtn");
-  const recoveryStatus = document.getElementById("recoveryStatus");
+  const password =
+    document.getElementById("newPassword").value;
+
+  const button =
+    document.getElementById("updatePasswordBtn");
+
+  const recoveryStatus =
+    document.getElementById("recoveryStatus");
 
   if (password.length < 8) {
-    recoveryStatus.textContent = "Password must be at least 8 characters.";
+    recoveryStatus.textContent =
+      "Password must be at least 8 characters.";
     return;
   }
 
@@ -415,14 +732,20 @@ async function updatePassword() {
 
   try {
     const {error} = await db.auth.updateUser({password});
+
     if (error) throw error;
 
     await db.auth.signOut();
+
     updateUI(null);
+
     document.getElementById("newPassword").value = "";
+
     showStatus("Password updated. Please sign in again.");
+
   } catch(error) {
-    recoveryStatus.textContent = error.message || "Password update failed.";
+    recoveryStatus.textContent =
+      error.message || "Password update failed.";
   } finally {
     button.disabled = false;
   }
@@ -440,7 +763,7 @@ async function signOut() {
   showStatus("You have signed out.");
 }
 
-// Conversation history
+// CONVERSATION HISTORY
 
 async function loadConversationList() {
   const {data:sessionData,error:sessionError} =
@@ -463,16 +786,21 @@ async function loadConversationList() {
   if (!data || data.length === 0) {
     const empty = document.createElement("div");
     empty.className = "history-empty";
-    empty.textContent = "No saved conversations yet. Start a new chat!";
+    empty.textContent =
+      "No saved conversations yet. Start a new chat!";
+
     historyList.appendChild(empty);
     return;
   }
 
   data.forEach(conversation => {
     const button = document.createElement("button");
+
     button.className = "history-item" +
       (conversation.id === currentConversationId ? " active" : "");
-    button.textContent = conversation.title || "New Conversation";
+
+    button.textContent =
+      conversation.title || "New Conversation";
 
     button.addEventListener("click",() => {
       loadConversation(conversation.id);
@@ -489,6 +817,7 @@ async function createConversation(firstMessage) {
   if (sessionError) throw sessionError;
 
   const session = sessionData.session;
+
   if (!session) throw new Error("Please sign in again.");
 
   const title = firstMessage.slice(0,60) +
@@ -497,8 +826,8 @@ async function createConversation(firstMessage) {
   const {data,error} = await db
     .from("nexvora_conversations")
     .insert({
-      user_id: session.user.id,
-      title: title
+      user_id:session.user.id,
+      title
     })
     .select("id")
     .single();
@@ -506,6 +835,7 @@ async function createConversation(firstMessage) {
   if (error) throw error;
 
   currentConversationId = data.id;
+
   return data.id;
 }
 
@@ -516,13 +846,14 @@ async function saveMessage(conversationId,role,content) {
   if (sessionError) throw sessionError;
 
   const session = sessionData.session;
+
   if (!session) throw new Error("Please sign in again.");
 
   const {error} = await db
     .from("nexvora_messages")
     .insert({
-      conversation_id: conversationId,
-      user_id: session.user.id,
+      conversation_id:conversationId,
+      user_id:session.user.id,
       role,
       content
     });
@@ -548,7 +879,10 @@ async function loadConversation(id) {
       .single();
 
   if (conversationError) {
-    setChatStatus("Could not load conversation: " + conversationError.message);
+    setChatStatus(
+      "Could not load conversation: " +
+      conversationError.message
+    );
     return;
   }
 
@@ -579,23 +913,28 @@ async function loadConversation(id) {
   }
 
   await loadConversationList();
+
   setChatStatus("Conversation loaded. Continue chatting!");
 }
 
 async function newChat() {
   currentConversationId = null;
+
   resetChatDisplay();
+
   await loadConversationList();
+
   setChatStatus("New conversation ready.");
 }
 
-// AI messaging
+// AI MESSAGING
 
 async function sendMessage() {
   if (sending) return;
 
   const input = document.getElementById("question");
   const button = document.getElementById("sendBtn");
+
   const message = input.value.trim();
 
   if (!message) return;
@@ -620,13 +959,15 @@ async function sendMessage() {
 
     input.value = "";
 
-    // Create a conversation when necessary
     if (!currentConversationId) {
       await createConversation(message);
     }
 
-    // Save user's message
-    await saveMessage(currentConversationId,"user",message);
+    await saveMessage(
+      currentConversationId,
+      "user",
+      message
+    );
 
     addMessage("You",message,"user");
 
@@ -651,29 +992,43 @@ async function sendMessage() {
     });
 
     const raw = await response.text();
+
     let result = {};
 
     try {
       result = JSON.parse(raw);
     } catch {
-      throw new Error("The AI service returned an invalid response.");
+      throw new Error(
+        "The AI service returned an invalid response."
+      );
     }
 
     if (!response.ok) {
       if (response.status === 401) {
-        throw new Error("Your session expired. Please sign in again.");
+        throw new Error(
+          "Your session expired. Please sign in again."
+        );
       }
-      throw new Error(result.error || "AI service error.");
+
+      throw new Error(
+        result.error || "AI service error."
+      );
     }
 
-    const reply = result.reply || result.response || result.text;
+    const reply =
+      result.reply || result.response || result.text;
 
     if (!reply) {
-      throw new Error("NEXVORA AI returned an empty response.");
+      throw new Error(
+        "NEXVORA AI returned an empty response."
+      );
     }
 
-    // Save AI response
-    await saveMessage(currentConversationId,"assistant",reply);
+    await saveMessage(
+      currentConversationId,
+      "assistant",
+      reply
+    );
 
     loading.remove();
     loading = null;
@@ -682,18 +1037,28 @@ async function sendMessage() {
 
     await loadConversationList();
 
-    setChatStatus("NEXVORA AI is ready. Your conversation is saved.");
+    // Refresh recorded dashboard usage.
+    // The Edge Function must record usage for this
+    // number to reflect actual AI requests.
+    await loadDashboard(session);
+
+    setChatStatus(
+      "NEXVORA AI is ready. Your conversation is saved."
+    );
 
   } catch(error) {
     if (loading) loading.remove();
 
     addMessage(
       "NEXVORA AI",
-      error.message || "Something went wrong. Please try again.",
+      error.message ||
+        "Something went wrong. Please try again.",
       "ai"
     );
 
-    setChatStatus("Please check your connection and try again.");
+    setChatStatus(
+      "Please check your connection and try again."
+    );
 
   } finally {
     sending = false;
@@ -702,15 +1067,18 @@ async function sendMessage() {
   }
 }
 
-// Keyboard shortcut
-document.getElementById("question").addEventListener("keydown",event => {
-  if (event.key === "Enter" && !event.shiftKey) {
-    event.preventDefault();
-    sendMessage();
-  }
-});
+// KEYBOARD SHORTCUT
 
-// Authentication state
+document.getElementById("question")
+  .addEventListener("keydown",event => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      sendMessage();
+    }
+  });
+
+// AUTHENTICATION STATE
+
 db.auth.onAuthStateChange((event,session) => {
   if (event === "PASSWORD_RECOVERY") {
     showRecovery();
@@ -721,22 +1089,28 @@ db.auth.onAuthStateChange((event,session) => {
     updateUI(session);
 
     if (session) {
-      setTimeout(() => loadConversationList(),0);
+      setTimeout(() => {
+        loadConversationList();
+      },0);
     }
   }
 });
 
-// Initial loading
+// INITIAL LOADING
+
 (async function initialize() {
   const {data,error} = await db.auth.getSession();
 
   if (error) {
-    showStatus("Unable to check your session. Please refresh.");
+    showStatus(
+      "Unable to check your session. Please refresh."
+    );
     return;
   }
 
   const isRecovery =
-    new URLSearchParams(window.location.search).get("type") === "recovery";
+    new URLSearchParams(window.location.search)
+      .get("type") === "recovery";
 
   if (isRecovery && data.session) {
     showRecovery();
@@ -752,4 +1126,3 @@ db.auth.onAuthStateChange((event,session) => {
 
 </body>
 </html>
-
