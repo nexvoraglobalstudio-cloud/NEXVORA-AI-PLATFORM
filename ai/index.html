@@ -387,9 +387,7 @@ async function loadDashboard(session) {
 
     const nextMonth = new Date(
       now.getFullYear(), now.getMonth() + 1, 1
-    ).toISOString();
-
-    const {count, error: usageError} = await db
+    ).const {count, error: usageError} = await db
       .from("nexvora_usage")
       .select("id", {count:"exact", head:true})
       .eq("user_id", userId)
