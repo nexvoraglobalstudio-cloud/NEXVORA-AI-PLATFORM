@@ -351,7 +351,8 @@ async function loadDashboard(session) {
   try {
     const userId = session.user.id;
 
-    const {data: subscription, error: subError} = await db
+    // Load the customer's subscription
+    const { data: subscription, error: subError } = await db
       .from("nexvora_subscriptions")
       .select("plan_id,status")
       .eq("user_id", userId)
@@ -363,12 +364,14 @@ async function loadDashboard(session) {
       document.getElementById("currentPlan").textContent = "Not assigned";
       document.getElementById("messagesUsed").textContent = "--";
       document.getElementById("messageLimit").textContent = "--";
+
       status.textContent =
         "No subscription was found for this account. Please contact support.";
       return;
     }
 
-    const {data: plan, error: planError} = await db
+    // Load the customer's plan
+    const { data: plan, error: planError } = await db
       .from("nexvora_plans")
       .select("id,name,monthly_message_limit,price_cents")
       .eq("id", subscription.plan_id)
@@ -380,38 +383,69 @@ async function loadDashboard(session) {
       throw new Error("Your subscription plan could not be found.");
     }
 
-    const now = new Date();
-    const monthStart = new Date(
-      now.getFullYear(), now.getMonth(), 1
-    ).toISOString();
+    // Calculate the current month in Pakistan time
+    const dateParts = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Karachi",
+      year: "numeric",
+      month: "2-digit"
+    }).formatToParts(new Date());
 
-    const nextMonth = new Date(
-      now.getFullYear(), now.getMonth() + 1, 1
-    ).const {count, error: usageError} = await db
-      .from("nexvora_usage")
-      .select("id", {count:"exact", head:true})
+    const year = Number(
+      dateParts.find(p => p.type === "year").value
+    );
+
+    const month = Number(
+      dateParts.find(p => p.type === "month").value
+    );
+
+    const monthStart =
+      `${year}-${String(month).padStart(2, "0")}-01`;
+
+    const nextYear = month === 12 ? year + 1 : year;
+    const nextMonthNumber = month === 12 ? 1 : month + 1;
+
+    const nextMonth =
+      `${nextYear}-${String(nextMonthNumber).padStart(2, "0")}-01`;
+
+    // Read actual AI usage recorded by the backend
+    const { data: usageRows, error: usageError } = await db
+      .from("ai_usage")
+      .select("message_count")
       .eq("user_id", userId)
-      .eq("feature", "ai_chat")
-      .gte("created_at", monthStart)
-      .lt("created_at", nextMonth);
+      .gte("usage_date", monthStart)
+      .lt("usage_date", nextMonth);
 
     if (usageError) throw usageError;
 
+    const messagesUsed = (usageRows || []).reduce(
+      (total, row) => total + Number(row.message_count || 0),
+      0
+    );
+
+    // Display account information
     document.getElementById("currentPlan").textContent = plan.name;
-    document.getElementById("messagesUsed").textContent = count ?? 0;
+
+    document.getElementById("messagesUsed").textContent =
+      messagesUsed;
+
     document.getElementById("messageLimit").textContent =
       plan.monthly_message_limit;
 
     status.textContent =
-      "Subscription status: " + (subscription.status || "Active") +
-      ". Usage is based on records currently saved in your account.";
+      "Subscription status: " +
+      (subscription.status || "Active") +
+      ". Your monthly AI usage is displayed below.";
 
   } catch (error) {
     console.error("Dashboard error:", error);
+
     status.textContent =
-      "Dashboard could not load: " + (error.message || "Please try again.");
+      "Dashboard could not load: " +
+      (error.message || "Please try again.");
   }
 }
+
+
 
 function refreshDashboard() {
   if (currentSession) loadDashboard(currentSession);
