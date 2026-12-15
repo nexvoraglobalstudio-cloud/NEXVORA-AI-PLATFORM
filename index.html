@@ -464,9 +464,22 @@ function setAuthLoading(loading) {
 
 // CUSTOMER DASHBOARD
 
+
 async function loadDashboard(session) {
   const dashboardStatus =
     document.getElementById("dashboardStatus");
+
+  const currentPlan =
+    document.getElementById("currentPlan");
+
+  const monthlyUsage =
+    document.getElementById("monthlyUsage");
+
+  const accountStatus =
+    document.getElementById("accountStatus");
+
+  const billingStatus =
+    document.getElementById("billingStatus");
 
   dashboardStatus.textContent =
     "Loading your account information...";
@@ -481,29 +494,24 @@ async function loadDashboard(session) {
     document.getElementById("dashboardEmail").textContent =
       session.user.email || "Not available";
 
-    // Load customer subscription
+    // 1. Load subscription
 
-    const {data:subscription,error:subscriptionError} =
+    const { data: subscription, error: subscriptionError } =
       await db
         .from("nexvora_subscriptions")
         .select("plan_id,status")
-        .eq("user_id",userId)
+        .eq("user_id", userId)
         .maybeSingle();
 
     if (subscriptionError) throw subscriptionError;
 
     if (!subscription) {
-      document.getElementById("currentPlan").textContent =
-        "Not assigned";
+      currentPlan.textContent = "Not assigned";
+      monthlyUsage.textContent = "Unavailable";
+      accountStatus.textContent = "Pending";
 
-      document.getElementById("accountStatus").textContent =
-        "Pending";
-
-      document.getElementById("billingStatus").textContent =
+      billingStatus.textContent =
         "No subscription record found. Please contact support.";
-
-      document.getElementById("monthlyUsage").textContent =
-        "Unavailable";
 
       dashboardStatus.textContent =
         "Subscription record is not available.";
@@ -511,110 +519,141 @@ async function loadDashboard(session) {
       return;
     }
 
-    // Load plan details
+    // 2. Load plan
 
-    const {data:plan,error:planError} = await db
+    const { data: plan, error: planError } = await db
       .from("nexvora_plans")
       .select("id,name,monthly_message_limit")
-      .eq("id",subscription.plan_id)
+      .eq("id", subscription.plan_id)
       .single();
 
     if (planError) throw planError;
 
-    document.getElementById("currentPlan").textContent =
-      plan.name;
+    if (!plan) {
+      throw new Error("Subscription plan could not be found.");
+    }
 
-    document.getElementById("accountStatus").textContent =
-      subscription.status;
+    currentPlan.textContent = plan.name || "Unavailable";
 
-    // Current month boundaries
+    accountStatus.textContent =
+      subscription.status || "Unknown";
 
-    const now = new Date();
+    // 3. Calculate current month in Pakistan time
 
-    const monthStart = new Date(
-      now.getFullYear(),
-      now.getMonth(),
-      1
-    ).toISOString();
+    const dateParts = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Karachi",
+      year: "numeric",
+      month: "2-digit"
+    }).formatToParts(new Date());
 
-    const nextMonth = new Date(
-      now.getFullYear(),
-      now.getMonth()+1,
-      1
-    ).toISOString();
+    const year = Number(
+      dateParts.find(part => part.type === "year").value
+    );
 
-    // Load recorded monthly usage
+    const month = Number(
+      dateParts.find(part => part.type === "month").value
+    );
 
-    const {count:usageCount,error:usageError} = await db
-      .from("nexvora_usage")
-      .select("id",{count:"exact",head:true})
-      .eq("user_id",userId)
-      .eq("feature","ai_chat")
-      .gte("created_at",monthStart)
-      .lt("created_at",nextMonth);
+    const monthStart =
+      year + "-" + String(month).padStart(2, "0") + "-01";
+
+    const nextMonthDate = new Date(
+      Date.UTC(year, month, 1)
+    );
+
+    const nextMonth =
+      nextMonthDate.getUTCFullYear() + "-" +
+      String(nextMonthDate.getUTCMonth() + 1).padStart(2, "0") +
+      "-01";
+
+    // 4. Read actual AI usage records
+
+    const { data: usageRows, error: usageError } = await db
+      .from("ai_usage")
+      .select("message_count")
+      .eq("user_id", userId)
+      .gte("usage_date", monthStart)
+      .lt("usage_date", nextMonth);
 
     if (usageError) throw usageError;
 
-    const used = usageCount || 0;
-    const limit = plan.monthly_message_limit;
-    const remaining = Math.max(0,limit-used);
+    const used = (usageRows || []).reduce(
+      (total, row) => total + Number(row.message_count || 0),
+      0
+    );
 
-    document.getElementById("monthlyUsage").textContent =
+    const limit = Number(plan.monthly_message_limit) || 0;
+
+    const remaining = Math.max(0, limit - used);
+
+    monthlyUsage.textContent =
       used + " / " + limit;
 
     const percentage = limit > 0
-      ? Math.min(100,(used/limit)*100)
+      ? Math.min(100, (used / limit) * 100)
       : 0;
 
     document.getElementById("usageProgress").style.width =
       percentage + "%";
 
-    // Plan selection display
+    // 5. Display current plan
 
     document.getElementById("freePlanButton").textContent =
-      plan.id === "free" ? "Current Plan" : "Available Plan";
+      plan.id === "free" ? "Current Plan" : "Free Plan";
 
-    document.getElementById("freePlanButton").disabled =
-      true;
+    document.getElementById("freePlanButton").disabled = true;
 
-    ["free","pro","business"].forEach(id => {
-      document.getElementById(id + "PlanCard")
-        .style.borderColor =
+    ["free", "pro", "business"].forEach(id => {
+      const card = document.getElementById(id + "PlanCard");
+
+      if (card) {
+        card.style.borderColor =
           id === plan.id ? "var(--gold)" : "var(--border)";
+      }
     });
 
-    // Billing information
+    // 6. Billing information
 
     if (plan.id === "free") {
-      document.getElementById("billingStatus").textContent =
+      billingStatus.textContent =
         "Free subscription active. No paid billing is currently enabled.";
     } else {
-      document.getElementById("billingStatus").textContent =
-        "Plan: " + plan.name + ". Status: " +
-        subscription.status +
+      billingStatus.textContent =
+        "Plan: " + plan.name +
+        ". Status: " + subscription.status +
         ". Payment processing requires billing integration.";
     }
 
-    dashboardStatus.textContent =
-      "Dashboard updated. " + remaining +
-      " recorded usage units remaining this month.";
-
-  } catch(error) {
-    console.error("Dashboard error:",error);
+    // 7. Dashboard success
 
     dashboardStatus.textContent =
-      "Could not load dashboard: " + error.message;
+      "Dashboard updated successfully. " +
+      remaining +
+      " AI messages remaining this month.";
 
-    document.getElementById("currentPlan").textContent =
-      "Unavailable";
+  } catch (error) {
+    console.error("Dashboard error:", error);
 
-    document.getElementById("monthlyUsage").textContent =
-      "Unavailable";
+    const details = [
+      error?.message,
+      error?.details,
+      error?.hint,
+      error?.code
+    ].filter(Boolean).join(" | ");
 
-    document.getElementById("accountStatus").textContent =
-      "Check connection";
+    dashboardStatus.textContent =
+      "Dashboard diagnostic: " +
+      (details || "Unknown dashboard error.");
+
+    currentPlan.textContent = "Unavailable";
+    monthlyUsage.textContent = "Unavailable";
+    accountStatus.textContent = "Check connection";
+
+    billingStatus.textContent =
+      "Unable to load subscription information. Please try refreshing.";
   }
 }
+
 
 // AUTHENTICATION
 
