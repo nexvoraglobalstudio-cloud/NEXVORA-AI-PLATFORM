@@ -439,11 +439,17 @@ async function loadDashboard(session) {
   } catch (error) {
     console.error("Dashboard error:", error);
 
+    const details = [
+      error?.message,
+      error?.details,
+      error?.hint,
+      error?.code
+    ].filter(Boolean).join(" | ");
+
     status.textContent =
-      "Dashboard could not load: " +
-      (error.message || "Please try again.");
+      "Dashboard diagnostic: " +
+      (details || JSON.stringify(error) || String(error));
   }
-}
 
 
 
